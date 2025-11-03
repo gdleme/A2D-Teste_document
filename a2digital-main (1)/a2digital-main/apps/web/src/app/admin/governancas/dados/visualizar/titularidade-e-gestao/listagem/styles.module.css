@@ -1,0 +1,16 @@
+.container {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+}
+
+.status {
+  width: 200px;
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+}

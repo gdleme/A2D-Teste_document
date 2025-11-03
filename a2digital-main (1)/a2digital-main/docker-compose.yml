@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:latest
+    restart: unless-stopped
+    volumes:
+      - ../data/postgres:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - 5432:5432
+
+    # Add "forwardPorts": ["5432"] to **devcontainer.json** to forward PostgreSQL locally.
+    # (Adding the "ports" property to this file will not forward from a Codespace.)
+  redis:
+    image: redis:latest
+    restart: unless-stopped
+    ports:
+      - 6379:6379
+    command: --requirepass redis
+    volumes:
+      - ../data/redis:/var/lib/redis/data
+
+  flipt:
+    image: flipt/flipt:latest
+    ports:
+      - 8080:8080
+    environment:
+      FLIPT_CORS_ENABLED: true
+      FLIPT_CORS_ALLOWED_ORIGINS: http://localhost:3000
+    volumes:
+      - ../data/flipt:/data
+

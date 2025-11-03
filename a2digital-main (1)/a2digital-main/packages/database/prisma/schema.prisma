@@ -1,0 +1,1571 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// enums
+
+enum UserTypes {
+  A2
+  CUSTOMER
+}
+
+enum Roles {
+  ADMIN
+  MANAGER
+  COWORKER
+  VISITOR
+  OWNER
+}
+
+enum ProjectStatus {
+  OPENING
+  ELABORATION
+  PROTOCOL
+  CONCLUSION
+  CANCELED
+  SUSPENDED
+}
+
+enum ShareCapitalType {
+  POSITIVE
+  NEGATIVE
+}
+
+enum StateRegistrationStatus {
+  ACTIVE
+  CLOSED
+  SUSPENDED
+  NONE
+  INACTIVE
+  DOWNLOADED
+}
+
+enum HubspotIntegrationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+// models
+
+model User {
+  id              Int       @id @default(autoincrement())
+  idNav           String    @unique @default(uuid()) @map("id_nav")
+  type            UserTypes
+  name            String    @db.VarChar(255)
+  email           String    @unique @db.VarChar(255)
+  companyId       Int?      @map("company_id")
+  role            Roles
+  magicHash       String?   @map("magic_hash")
+  magicExpiration DateTime? @map("magic_expiration")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  company                                 Company?                         @relation(fields: [companyId], references: [id])
+  userDepartments                         UserDepartment[]
+  userProjects                            UserProject[]
+  userGovernances                         UserGovernance[]
+  tasks                                   Task[]
+  governancesCreatedBy                    Governance[]                     @relation("createdBy")
+  governancesUpdatedBy                    Governance[]                     @relation("updatedBy")
+  historyLegalNamesCreatedBy              HistoryLegalName[]               @relation("createdBy")
+  historyLegalNamesEditedBy               HistoryLegalName[]               @relation("editedBy")
+  historyCnpjStatusCreatedBy              HistoryCnpjStatus[]              @relation("createdBy")
+  historyCnpjStatusEditedBy               HistoryCnpjStatus[]              @relation("editedBy")
+  historyCompanyTypesCreatedBy            HistoryCompanyType[]             @relation("createdBy")
+  historyCompanyTypesEditedBy             HistoryCompanyType[]             @relation("editedBy")
+  historyShareCapitalsCreatedBy           HistoryShareCapital[]            @relation("createdBy")
+  historyShareCapitalsEditedBy            HistoryShareCapital[]            @relation("editedBy")
+  historyAddressesCreatedBy               HistoryAddress[]                 @relation("createdBy")
+  historyAddressesEditedBy                HistoryAddress[]                 @relation("editedBy")
+  historyStateRegistrationsCreatedBy      HistoryStateRegistration[]       @relation("createdBy")
+  historyStateRegistrationsEditedBy       HistoryStateRegistration[]       @relation("editedBy")
+  historyNiresCreatedBy                   HistoryNire[]                    @relation("createdBy")
+  historyNiresEditedBy                    HistoryNire[]                    @relation("editedBy")
+  historyGovernanceCnaesCreatedBy         HistoryGovernanceCnae[]          @relation("createdBy")
+  historyGovernanceCnaesEditedBy          HistoryGovernanceCnae[]          @relation("editedBy")
+  historyGovernanceLicensesCreatedBy      HistoryGovernanceLicense[]       @relation("createdBy")
+  historyGovernanceLicensesEditedBy       HistoryGovernanceLicense[]       @relation("editedBy")
+  historyGovernanceBranchesCreatedBy      HistoryGovernanceBranch[]        @relation("createdBy")
+  historyGovernanceBranchesEditedBy       HistoryGovernanceBranch[]        @relation("editedBy")
+  historyGovernanceAdministratorCreatedBy HistoryGovernanceAdministrator[] @relation("createdBy")
+  historyGovernanceAdministratorEditedBy  HistoryGovernanceAdministrator[] @relation("editedBy")
+  historyObjectPurposeCreatedBy           HistoryObjectPurpose[]           @relation("createdBy")
+  historyObjectPurposeEditedBy            HistoryObjectPurpose[]           @relation("editedBy")
+  orders                                  Order[]
+  logs                                    Log[]
+
+  historyMunicipalRegistrationsCreatedBy HistoryMunicipalRegistration[] @relation("HistoryMunicipalRegistrationCreatedBy")
+  historyMunicipalRegistrationsEditedBy  HistoryMunicipalRegistration[] @relation("HistoryMunicipalRegistrationEditedBy")
+
+  reportCreatedBy    Report[]            @relation("ReportCreatedBy")
+  reportEditedBy     Report[]            @relation("ReportEditedBy")
+  projectCommercials ProjectCommercial[]
+
+  @@map("users")
+}
+
+model Company {
+  id                   Int      @id @default(autoincrement())
+  idNav                String   @unique @default(uuid()) @map("id_nav")
+  externalId           String   @unique @map("external_id") @db.VarChar(255)
+  name                 String   @db.VarChar(255)
+  document             String   @db.VarChar(255)
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+  netofficeIntegration Boolean  @default(false) @map("netoffice_integration")
+
+  users              User[]
+  companyDepartments CompanyDepartment[]
+  projects           Project[]
+  entityChanges      EntityChange[]
+  companyPriceTables CompanyPriceTable[]
+  governances        Governance[]
+  orders             Order[]
+  logs               Log[]
+
+  @@map("companies")
+}
+
+// Áreas de atuação
+model CompanyDepartment {
+  id          Int      @id @default(autoincrement())
+  idNav       String   @unique @default(uuid()) @map("id_nav")
+  companyId   Int      @map("company_id")
+  title       String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  company                   Company                    @relation(fields: [companyId], references: [id])
+  userDepartments           UserDepartment[]
+  companyDepartmentProjects CompanyDepartmentProject[]
+
+  @@map("company_departments")
+}
+
+model UserDepartment {
+  id                  Int      @id @default(autoincrement())
+  idNav               String   @unique @default(uuid()) @map("id_nav")
+  userId              Int      @map("user_id")
+  companyDepartmentId Int      @map("company_department_id")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  user              User              @relation(fields: [userId], references: [id])
+  companyDepartment CompanyDepartment @relation(fields: [companyDepartmentId], references: [id], onDelete: Cascade)
+
+  @@map("user_departments")
+}
+
+enum UserProjectRole {
+  ADMIN
+  VISITOR
+  OWNER
+}
+
+model UserProject {
+  id                 Int             @id @default(autoincrement())
+  idNav              String          @unique @default(uuid()) @map("id_nav")
+  userId             Int             @map("user_id")
+  projectId          Int             @map("project_id")
+  role               UserProjectRole @map("role")
+  canGenerateReports Boolean         @default(true) @map("can_generate_reports")
+  expiredAt          DateTime?       @map("expired_at")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("user_projects")
+}
+
+model CompanyDepartmentProject {
+  id                  Int      @id @default(autoincrement())
+  idNav               String   @unique @default(uuid()) @map("id_nav")
+  companyDepartmentId Int      @map("company_department_id")
+  projectId           Int      @map("project_id")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  companyDepartment CompanyDepartment @relation(fields: [companyDepartmentId], references: [id])
+  project           Project           @relation(fields: [projectId], references: [id])
+
+  @@map("company_department_projects")
+}
+
+model Project {
+  id                    Int           @id @default(autoincrement())
+  idNav                 String        @unique @default(uuid()) @map("id_nav")
+  externalId            String        @map("external_id") @db.VarChar(255)
+  title                 String
+  comercialTicketNumber String        @default("0") @map("comercial_ticket_number")
+  companyId             Int?          @map("company_id")
+  estimatedAt           DateTime?     @map("estimated_at")
+  pending               Boolean
+  status                ProjectStatus
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
+
+  company                   Company?                   @relation(fields: [companyId], references: [id])
+  userProjects              UserProject[]
+  companyDepartmentProjects CompanyDepartmentProject[]
+  scopes                    Scope[]
+  logs                      Log[]
+  reportProjects            ReportProject[]
+  squadId                   Int?                       @map("squad_id")
+  squad                     Squad?                     @relation(fields: [squadId], references: [id], onDelete: SetNull)
+  paymentMethodId           Int?                       @map("payment_method_id")
+  paymentMethod             PaymentMethod?             @relation(fields: [paymentMethodId], references: [id], onDelete: SetNull)
+  projectCommercials        ProjectCommercial[]
+  billings                  Billing[]
+
+  @@map("projects")
+}
+
+model Scope {
+  id         Int      @id @default(autoincrement())
+  idNav      String   @unique @default(uuid()) @map("id_nav")
+  externalId String   @map("external_id") @db.VarChar(255)
+  title      String   @db.VarChar(255)
+  projectId  Int?     @map("project_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  project Project? @relation(fields: [projectId], references: [id])
+  tasks   Task[]
+
+  @@map("scopes")
+}
+
+enum TaskStatuses {
+  OPEN
+  IN_PROGRESS
+  REJECTED
+  WAITING_FOR_CUSTOMER
+  COMPLETED
+  SUSPENDED
+  CLOSED
+}
+
+model Task {
+  id                Int           @id @default(autoincrement())
+  idNav             String        @unique @default(uuid()) @map("id_nav")
+  externalId        String        @unique @map("external_id") @db.VarChar(255)
+  scopeId           Int?          @map("scope_id")
+  billingId         Int?          @map("billing_id")
+  parentTaskId      Int?          @unique @map("parent_task_id")
+  institutionId     Int?          @map("institution_id")
+  title             String?       @db.VarChar(255)
+  description       String        @db.VarChar(1000)
+  status            TaskStatuses  @default(OPEN)
+  assignedTo        Int?          @map("assigned_to")
+  operationalTicket String?       @map("operational_ticket")
+  protocol          String?       @db.VarChar(255)
+  protocoled        DateTime?
+  estimatedAt       DateTime?     @map("estimated_at")
+  stepFlow          ProjectStatus @default(OPENING) @map("step_flow")
+  serviceTitle      String?       @map("sevice_title") @db.VarChar(255)
+  serviceCity       String?       @map("service_city")
+  serviceUF         String?       @map("service_uf")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  scope          Scope?         @relation(fields: [scopeId], references: [id])
+  parentTask     Task?          @relation("ChildOf", fields: [parentTaskId], references: [id])
+  institution    Institution?   @relation(fields: [institutionId], references: [id])
+  assignedUser   User?          @relation(fields: [assignedTo], references: [id])
+  subTasks       Task?          @relation("ChildOf")
+  taskDocuments  TaskDocument[]
+  taskPendencies TaskPendency[]
+  billing        Billing?       @relation(fields: [billingId], references: [id], onDelete: SetNull)
+
+  @@map("tasks")
+}
+
+model Institution {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  title     String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tasks        Task[]
+  serviceItems ServiceItem[]
+  license      License[]
+
+  @@map("institutions")
+}
+
+model Document {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  url       String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  taskDocuments                    TaskDocument[]
+  serviceItemDocuments             ServiceItemDocument[]
+  historyLegalNames                HistoryLegalName[]
+  historyCnpjStatus                HistoryCnpjStatus[]
+  historyCompanyTypes              HistoryCompanyType[]
+  historyShareCapitals             HistoryShareCapital[]
+  historyAddresses                 HistoryAddress[]
+  historyStateRegistrations        HistoryStateRegistration[]
+  historyNires                     HistoryNire[]
+  historyGovernanceCnaes           HistoryGovernanceCnae[]
+  historyGovernanceBranches        HistoryGovernanceBranch[]
+  historyGovernanceAdministrator   HistoryGovernanceAdministrator[]
+  historyObjectPurpose             HistoryObjectPurpose[]
+  historyGovernanceLicenseDocument HistoryGovernanceLicenseDocument[]
+  historyMunicipalRegistrations    HistoryMunicipalRegistration[]
+  invoiceBillings                  Billing[]                          @relation("InvoiceDocument")
+  billingBillings                  Billing[]                          @relation("BillingDocument")
+  boletoBillings                   Billing[]                          @relation("BoletoDocument")
+
+  @@map("documents")
+}
+
+model TaskDocument {
+  id         Int      @id @default(autoincrement())
+  idNav      String   @unique @default(uuid()) @map("id_nav")
+  title      String   @db.VarChar(255)
+  taskId     Int      @map("task_id")
+  documentId Int?     @map("document_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  task     Task      @relation(fields: [taskId], references: [id])
+  document Document? @relation(fields: [documentId], references: [id])
+
+  @@map("task_documents")
+}
+
+model Change {
+  id          Int      @id @default(autoincrement())
+  idNav       String   @unique @default(uuid()) @map("id_nav")
+  title       String   @db.VarChar(255)
+  description String?
+  fields      Json     @db.Json
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  entityChanges EntityChange[]
+
+  @@map("changes")
+}
+
+model EntityChange {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  companyId Int      @map("company_id")
+  changeId  Int      @map("change_id")
+  before    Json     @db.Json
+  after     Json     @db.Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+  change  Change  @relation(fields: [changeId], references: [id])
+
+  @@map("entity_changes")
+}
+
+model Banner {
+  id            Int      @id @default(autoincrement())
+  idNav         String   @unique @default(uuid()) @map("id_nav")
+  title         String
+  alt           String?
+  url           String
+  permanent     Boolean  @default(false)
+  publishedAt   DateTime @map("published_at")
+  unpublishedAt DateTime @map("unpublished_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("banners")
+}
+
+model Area {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  title     String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  serviceItems ServiceItem[]
+
+  @@map("areas")
+}
+
+model Kit {
+  id          Int      @id @default(autoincrement())
+  idNav       String   @unique @default(uuid()) @map("id_nav")
+  title       String   @db.VarChar(255)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  kitServiceItems KitServiceItem[]
+  orders          Order[]
+  serviceItems    ServiceItem[]
+
+  @@map("services")
+}
+
+model KitServiceItem {
+  id            Int      @id @default(autoincrement())
+  idNav         String   @unique @default(uuid()) @map("id_nav")
+  kitId         Int      @map("kit_id")
+  serviceItemId Int      @map("service_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  kit         Kit         @relation(fields: [kitId], references: [id])
+  serviceItem ServiceItem @relation(fields: [serviceItemId], references: [id])
+
+  @@map("kit_service_items")
+}
+
+model ServiceItem {
+  id            Int      @id @default(autoincrement())
+  idNav         String   @unique @default(uuid()) @map("id_nav")
+  title         String   @db.VarChar(255)
+  description   String?  @db.Text
+  sku           String?  @db.VarChar(255)
+  externalId    String   @map("external_id") @db.VarChar(255)
+  areaId        Int?     @map("area_id")
+  serviceId     Int?     @map("service_id")
+  institutionId Int?     @map("institution_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  area                 Area?                 @relation(fields: [areaId], references: [id])
+  institution          Institution?          @relation(fields: [institutionId], references: [id])
+  kitServiceItems      KitServiceItem[]
+  serviceItemDocuments ServiceItemDocument[]
+  serviceItemCosts     ServiceItemCost[]
+  serviceItemPrices    ServiceItemPrice[]
+  orderItems           OrderItem[]
+  Kit                  Kit?                  @relation(fields: [serviceId], references: [id])
+
+  @@map("service_items")
+}
+
+model ServiceItemDocument {
+  id            Int      @id @default(autoincrement())
+  idNav         String   @unique @default(uuid()) @map("id_nav")
+  serviceItemId Int      @map("service_item_id")
+  documentId    Int      @map("document_id")
+  url           String
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  serviceItem ServiceItem @relation(fields: [serviceItemId], references: [id])
+  document    Document    @relation(fields: [documentId], references: [id])
+
+  @@map("service_item_documents")
+}
+
+model ServiceItemCost {
+  id            Int      @id @default(autoincrement())
+  idNav         String   @unique @default(uuid()) @map("id_nav")
+  serviceItemId Int      @map("service_item_id")
+  title         String
+  externalId    String   @map("external_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  serviceItem           ServiceItem            @relation(fields: [serviceItemId], references: [id])
+  serviceItemCostPrices ServiceItemCostPrice[]
+  orderItemCosts        OrderItemCost[]
+
+  @@map("service_item_costs")
+}
+
+model PriceTable {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  title     String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  serviceItemPrices     ServiceItemPrice[]
+  serviceItemCostPrices ServiceItemCostPrice[]
+  companyPriceTables    CompanyPriceTable[]
+
+  @@map("price_tables")
+}
+
+model ServiceItemPrice {
+  id            Int      @id @default(autoincrement())
+  idNav         String   @unique @default(uuid()) @map("id_nav")
+  serviceItemId Int      @map("service_item_id")
+  priceTableId  Int      @map("price_table_id")
+  cityId        Int?     @map("city_id")
+  stateId       Int?     @map("state_id")
+  price         Float
+  cost          Float?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  serviceItem ServiceItem @relation(fields: [serviceItemId], references: [id])
+  priceTable  PriceTable  @relation(fields: [priceTableId], references: [id])
+  city        City?       @relation(fields: [cityId], references: [id])
+  state       State?      @relation(fields: [stateId], references: [id])
+
+  @@map("service_item_prices")
+}
+
+model ServiceItemCostPrice {
+  id                 Int      @id @default(autoincrement())
+  idNav              String   @unique @default(uuid()) @map("id_nav")
+  serviceItemCostsId Int      @map("service_item_costs_id")
+  priceTableId       Int      @map("price_table_id")
+  cityId             Int?     @map("city_id")
+  stateId            Int?     @map("state_id")
+  price              Float
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  serviceItemCost ServiceItemCost @relation(fields: [serviceItemCostsId], references: [id])
+  priceTable      PriceTable      @relation(fields: [priceTableId], references: [id])
+  city            City?           @relation(fields: [cityId], references: [id])
+  state           State?          @relation(fields: [stateId], references: [id])
+
+  @@map("service_item_cost_prices")
+}
+
+model CompanyPriceTable {
+  id           Int       @id @default(autoincrement())
+  idNav        String    @unique @default(uuid()) @map("id_nav")
+  companyId    Int       @map("company_id")
+  priceTableId Int       @map("price_table_id")
+  expiredAt    DateTime? @map("expired_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  company    Company    @relation(fields: [companyId], references: [id])
+  priceTable PriceTable @relation(fields: [priceTableId], references: [id])
+
+  @@map("company_price_tables")
+}
+
+model Notification {
+  id          Int      @id @default(autoincrement())
+  idNav       String   @unique @default(uuid()) @map("id_nav")
+  title       String   @db.VarChar(255)
+  content     String   @db.Text
+  destination String   @db.VarChar(255)
+  sent        Boolean  @default(false)
+  viewed      Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("notifications")
+}
+
+enum CnpjStatuses {
+  NULL
+  ACTIVE
+  SUSPENDED
+  UNFIT
+  ACTIVE_AND_NON_REGULAR
+  DEACTIVATED
+}
+
+model CnpjStatus {
+  id        Int          @id @default(autoincrement())
+  idNav     String       @unique @default(uuid()) @map("id_nav")
+  title     CnpjStatuses
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  governances       Governance[]
+  historyCnpjStatus HistoryCnpjStatus[]
+
+  @@map("cnpj_status")
+}
+
+model CompanyType {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  title     String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  governances         Governance[]
+  historyCompanyTypes HistoryCompanyType[]
+
+  @@map("company_types")
+}
+
+model Country {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  name      String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  states State[]
+
+  @@map("countries")
+}
+
+model State {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  name      String   @db.VarChar(255)
+  countryId Int      @map("country_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  country Country @relation(fields: [countryId], references: [id])
+
+  cities               City[]
+  serviceItemPrices    ServiceItemPrice[]
+  serviceItemCostPrice ServiceItemCostPrice[]
+
+  @@map("states")
+}
+
+model City {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  name      String   @db.VarChar(255)
+  stateId   Int      @map("state_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  state State @relation(fields: [stateId], references: [id])
+
+  governances              Governance[]
+  branches                 GovernanceBranch[]
+  historyAddresses         HistoryAddress[]
+  historyGovernanceBranchs HistoryGovernanceBranch[]
+  serviceItemPrices        ServiceItemPrice[]
+  serviceItemCostPrices    ServiceItemCostPrice[]
+  orders                   Order[]
+
+  @@map("cities")
+}
+
+model Cnae {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  code      String   @db.VarChar(255)
+  title     String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  governances            GovernanceCnae[]
+  historyGovernanceCnaes HistoryGovernanceCnae[]
+
+  @@map("cnaes")
+}
+
+model License {
+  id                     Int      @id @default(autoincrement())
+  idNav                  String   @unique @default(uuid()) @map("id_nav")
+  title                  String   @db.VarChar(255)
+  phase                  String?  @db.VarChar(255)
+  institutionId          Int?     @map("institution_id")
+  daysBeforeNotification Int[]    @map("days_before_notification")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  institution              Institution?               @relation(fields: [institutionId], references: [id])
+  historyGovernanceLicense HistoryGovernanceLicense[]
+
+  governances GovernanceLicense[]
+
+  @@map("licenses")
+}
+
+model Governance {
+  id                              Int       @id @default(autoincrement())
+  idNav                           String    @unique @default(uuid()) @map("id_nav")
+  cnpj                            String    @db.VarChar(255)
+  ownerId                         Int       @map("owner_id")
+  legalName                       String    @map("legal_name") @db.VarChar(255)
+  cnpjStatusId                    Int?      @map("cnpj_status_id")
+  companyTypeId                   Int?      @map("company_type_id")
+  shareCapital                    Float?    @map("share_capital")
+  stocks                          Int?
+  holdedStock                     Int?      @map("holded_stock")
+  address                         String    @db.VarChar(255)
+  complement                      String?   @db.VarChar(255)
+  zipcode                         String    @db.VarChar(255)
+  cityId                          Int       @map("city_id")
+  constitutionAt                  DateTime  @map("constitution_at")
+  registrationAt                  DateTime  @map("registration_at")
+  dissolutionAt                   DateTime? @map("dissolution_at")
+  stateRegistration               String?   @map("state_registration") @db.VarChar(255)
+  nire                            String?   @map("nire") @db.VarChar(255)
+  purpose                         String?   @db.VarChar(255)
+  governanceParentId              Int?      @map("governance_parent_id")
+  isActive                        Boolean   @default(true) @map("is_active")
+  isActiveStateRegistration       Boolean?  @default(false) @map("is_active_state_registration")
+  isActiveStateRegistrationAt     DateTime? @map("is_active_state_registration_at")
+  isActiveMunicipalRegistration   Boolean?  @default(false) @map("is_active_municipal_registration")
+  isActiveMunicipalRegistrationAt DateTime? @map("is_active_municipal_registration_at")
+  purposeAt                       DateTime? @map("purpose_at")
+  createdBy                       Int       @map("created_by")
+  createdAt                       DateTime  @default(now()) @map("created_at")
+  updatedBy                       Int?      @map("updated_by")
+  updatedAt                       DateTime  @updatedAt @map("updated_at")
+
+  governanceParent                Governance?                       @relation("ParentChild", fields: [governanceParentId], references: [id])
+  childGovernances                Governance[]                      @relation("ParentChild")
+  owner                           Company                           @relation(fields: [ownerId], references: [id])
+  cnpjStatus                      CnpjStatus?                       @relation(fields: [cnpjStatusId], references: [id])
+  companyType                     CompanyType?                      @relation(fields: [companyTypeId], references: [id])
+  city                            City?                             @relation(fields: [cityId], references: [id])
+  createdByUser                   User                              @relation("createdBy", fields: [createdBy], references: [id])
+  updatedByUser                   User?                             @relation("updatedBy", fields: [updatedBy], references: [id])
+  cnaes                           GovernanceCnae[]
+  licenses                        GovernanceLicense[]
+  branches                        GovernanceBranch[]
+  historyLegalNames               HistoryLegalName[]
+  historyCnpjStatus               HistoryCnpjStatus[]
+  historyCompanyTypes             HistoryCompanyType[]
+  historyShareCapitals            HistoryShareCapital[]
+  historyAddresses                HistoryAddress[]
+  historyStateRegistrations       HistoryStateRegistration[]
+  historyNires                    HistoryNire[]
+  historyGovernanceCnaes          HistoryGovernanceCnae[]
+  historyGovernanceLicenses       HistoryGovernanceLicense[]
+  historyGovernanceBranches       HistoryGovernanceBranch[]
+  governanceAdministrators        GovernanceAdministrator[]
+  historyGovernanceAdministrator  HistoryGovernanceAdministrator[]
+  historyObjectPurpose            HistoryObjectPurpose[]
+  governanceNotificationRecipient GovernanceNotificationRecipient[]
+  historyMunicipalRegistrations   HistoryMunicipalRegistration[]
+  userGovernances                 UserGovernance[]
+
+  @@map("governances")
+}
+
+model GovernanceNotificationRecipient {
+  id           Int     @id @default(autoincrement())
+  idNav        String  @unique @default(uuid()) @map("id_nav")
+  governanceId Int     @map("governance_id")
+  name         String? @db.VarChar(255)
+  email        String  @db.VarChar(255)
+
+  governance Governance @relation(fields: [governanceId], references: [id])
+
+  @@map("governance_notification_recipients")
+}
+
+model GovernanceCnae {
+  id           Int      @id @default(autoincrement())
+  idNav        String   @unique @default(uuid()) @map("id_nav")
+  governanceId Int      @map("governance_id")
+  cnaeId       Int      @map("cnae_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  governance Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  cnae       Cnae       @relation(fields: [cnaeId], references: [id], onDelete: Cascade)
+
+  @@map("governance_cnaes")
+}
+
+model GovernanceLicense {
+  id           Int       @id @default(autoincrement())
+  idNav        String    @unique @default(uuid()) @map("id_nav")
+  governanceId Int       @map("governance_id")
+  licenseId    Int       @map("license_id")
+  issuedAt     DateTime? @map("issued_at")
+  expiredAt    DateTime? @map("expired_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  governance Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  license    License    @relation(fields: [licenseId], references: [id], onDelete: NoAction)
+
+  @@map("governance_licenses")
+}
+
+model GovernanceBranch {
+  id             Int       @id @default(autoincrement())
+  idNav          String    @unique @default(uuid()) @map("id_nav")
+  governanceId   Int       @map("governance_id")
+  cnpj           String    @db.VarChar(255)
+  nire           String?   @db.VarChar(255)
+  purpose        String    @db.Text
+  constitutionAt DateTime  @map("constitution_at")
+  registrationAt DateTime  @map("registration_at")
+  dissolutionAt  DateTime? @map("dissolution_at")
+  address        String    @db.VarChar(255)
+  zipcode        String    @db.VarChar(255)
+  cityId         Int       @map("city_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  governance    Governance                @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  city          City                      @relation(fields: [cityId], references: [id])
+  historyBranch HistoryGovernanceBranch[]
+
+  @@map("governance_branches")
+}
+
+model HistoryLegalName {
+  id           Int       @id @default(autoincrement())
+  idNav        String    @unique @default(uuid()) @map("id_nav")
+  governanceId Int       @map("governance_id")
+  legalName    String    @map("legal_name") @db.VarChar(255)
+  documentId   Int?      @map("document_id")
+  version      Int
+  operatedAt   DateTime  @map("operated_at")
+  editedBy     Int?      @map("edited_by")
+  editedAt     DateTime? @map("edited_at")
+  createdBy    Int       @map("created_by")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  governance    Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  document      Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser User       @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser  User?      @relation("editedBy", fields: [editedBy], references: [id])
+
+  @@map("history_legal_names")
+}
+
+model HistoryCnpjStatus {
+  id           Int       @id @default(autoincrement())
+  idNav        String    @unique @default(uuid()) @map("id_nav")
+  governanceId Int       @map("governance_id")
+  cnpjStatusId Int       @map("cnpj_status_id")
+  documentId   Int?      @map("document_id")
+  version      Int
+  operatedAt   DateTime  @map("operated_at")
+  editedBy     Int?      @map("edited_by")
+  editedAt     DateTime? @map("edited_at")
+  createdBy    Int       @map("created_by")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  governance    Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  cnpjStatus    CnpjStatus @relation(fields: [cnpjStatusId], references: [id], onDelete: NoAction)
+  document      Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser User       @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser  User?      @relation("editedBy", fields: [editedBy], references: [id])
+
+  @@map("history_cnpj_status")
+}
+
+model HistoryCompanyType {
+  id            Int       @id @default(autoincrement())
+  idNav         String    @unique @default(uuid()) @map("id_nav")
+  governanceId  Int       @map("governance_id")
+  companyTypeId Int       @map("company_type_id")
+  documentId    Int?      @map("document_id")
+  version       Int
+  operatedAt    DateTime  @map("operated_at")
+  editedBy      Int?      @map("edited_by")
+  editedAt      DateTime? @map("edited_at")
+  createdBy     Int       @map("created_by")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  governance    Governance  @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  companyType   CompanyType @relation(fields: [companyTypeId], references: [id], onDelete: NoAction)
+  document      Document?   @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser User        @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser  User?       @relation("editedBy", fields: [editedBy], references: [id])
+
+  @@map("history_company_types")
+}
+
+model HistoryShareCapital {
+  id               Int              @id @default(autoincrement())
+  idNav            String           @unique @default(uuid()) @map("id_nav")
+  governanceId     Int              @map("governance_id")
+  shareCapitalType ShareCapitalType
+  amount           Float
+  stock            Int?
+  holdedStock      Int?             @map("holded_stock")
+  documentId       Int?             @map("document_id")
+  version          Int
+  operatedAt       DateTime         @map("operated_at")
+  editedBy         Int?             @map("edited_by")
+  editedAt         DateTime?        @map("edited_at")
+  createdBy        Int              @map("created_by")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  governance    Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  document      Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser User       @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser  User?      @relation("editedBy", fields: [editedBy], references: [id])
+
+  @@map("history_share_capitals")
+}
+
+model HistoryAddress {
+  id           Int       @id @default(autoincrement())
+  idNav        String    @unique @default(uuid()) @map("id_nav")
+  governanceId Int       @map("governance_id")
+  complement   String?
+  address      String    @db.VarChar(255)
+  zipcode      String    @db.VarChar(255)
+  cityId       Int       @map("city_id")
+  documentId   Int?      @map("document_id")
+  version      Int
+  operatedAt   DateTime  @map("operated_at")
+  editedBy     Int?      @map("edited_by")
+  editedAt     DateTime? @map("edited_at")
+  createdBy    Int       @map("created_by")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  governance    Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  city          City       @relation(fields: [cityId], references: [id], onDelete: NoAction)
+  document      Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser User       @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser  User?      @relation("editedBy", fields: [editedBy], references: [id])
+
+  @@map("history_addresses")
+}
+
+model HistoryStateRegistration {
+  id                Int                     @id @default(autoincrement())
+  idNav             String                  @unique @default(uuid()) @map("id_nav")
+  governanceId      Int                     @map("governance_id")
+  stateRegistration String?                 @map("state_registration") @db.VarChar(255)
+  status            StateRegistrationStatus
+  documentId        Int?                    @map("document_id")
+  version           Int
+  operatedAt        DateTime                @map("operated_at")
+  editedBy          Int?                    @map("edited_by")
+  editedAt          DateTime?               @map("edited_at")
+  createdBy         Int                     @map("created_by")
+  createdAt         DateTime                @default(now()) @map("created_at")
+  updatedAt         DateTime                @updatedAt @map("updated_at")
+
+  companySize           String?   @map("company_size") @db.VarChar(255)
+  taxRegime             String?   @map("tax_regime") @db.VarChar(255)
+  stateRegistrationType String?   @map("state_registration_type") @db.VarChar(255)
+  mainEconomicActivity  String?   @map("main_economic_activity") @db.VarChar(255)
+  registrationStatusAt  DateTime? @map("registration_status_at")
+
+  governance    Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  document      Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser User       @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser  User?      @relation("editedBy", fields: [editedBy], references: [id])
+
+  @@map("history_state_registrations")
+}
+
+model HistoryNire {
+  id           Int       @id @default(autoincrement())
+  idNav        String    @unique @default(uuid()) @map("id_nav")
+  governanceId Int       @map("governance_id")
+  nire         String?   @map("nire") @db.VarChar(255)
+  documentId   Int?      @map("document_id")
+  version      Int
+  operatedAt   DateTime  @map("operated_at")
+  editedBy     Int?      @map("edited_by")
+  editedAt     DateTime? @map("edited_at")
+  createdBy    Int       @map("created_by")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  governance    Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  document      Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser User       @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser  User?      @relation("editedBy", fields: [editedBy], references: [id])
+
+  @@map("history_nires")
+}
+
+model HistoryGovernanceCnae {
+  id           Int       @id @default(autoincrement())
+  idNav        String    @unique @default(uuid()) @map("id_nav")
+  governanceId Int       @map("governance_id")
+  cnaeId       Int       @map("cnae_id")
+  documentId   Int?      @map("document_id")
+  version      Int
+  operatedAt   DateTime  @map("operated_at")
+  editedBy     Int?      @map("edited_by")
+  editedAt     DateTime? @map("edited_at")
+  createdBy    Int       @map("created_by")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  governance    Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  cnae          Cnae       @relation(fields: [cnaeId], references: [id], onDelete: Cascade)
+  document      Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser User       @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser  User?      @relation("editedBy", fields: [editedBy], references: [id])
+
+  @@map("history_governance_cnaes")
+}
+
+model HistoryGovernanceLicense {
+  id           Int       @id @default(autoincrement())
+  idNav        String    @unique @default(uuid()) @map("id_nav")
+  governanceId Int       @map("governance_id")
+  licenseId    Int       @map("license_id")
+  issuedAt     DateTime  @map("issued_at")
+  expiredAt    DateTime? @map("expired_at")
+  version      Int
+  operatedAt   DateTime  @map("operated_at")
+  editedBy     Int?      @map("edited_by")
+  editedAt     DateTime? @map("edited_at")
+  createdBy    Int       @map("created_by")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  status       String?   @map("status")
+
+  governance    Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  license       License    @relation(fields: [licenseId], references: [id], onDelete: NoAction)
+  createdByUser User       @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser  User?      @relation("editedBy", fields: [editedBy], references: [id])
+
+  documents HistoryGovernanceLicenseDocument[]
+
+  @@map("history_governance_licenses")
+}
+
+model HistoryGovernanceLicenseDocument {
+  id                         Int @id @default(autoincrement())
+  historyGovernanceLicenseId Int @map("history_governance_license_id")
+  documentId                 Int @map("document_id")
+
+  historyGovernanceLicense HistoryGovernanceLicense @relation(fields: [historyGovernanceLicenseId], references: [id], onDelete: Cascade)
+  document                 Document                 @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([historyGovernanceLicenseId, documentId])
+  @@map("history_governance_license_documents")
+}
+
+model HistoryGovernanceBranch {
+  id                 Int       @id @default(autoincrement())
+  idNav              String    @unique @default(uuid()) @map("id_nav")
+  governanceId       Int       @map("governance_id")
+  cnpj               String    @db.VarChar(255)
+  nire               String?   @db.VarChar(255)
+  purpose            String    @db.Text
+  constitutionAt     DateTime  @map("constitution_at")
+  registrationAt     DateTime  @map("registration_at")
+  dissolutionAt      DateTime? @map("dissolution_at")
+  complement         String?
+  address            String    @db.VarChar(255)
+  zipcode            String    @db.VarChar(255)
+  cityId             Int       @map("city_id")
+  documentId         Int?      @map("document_id")
+  version            Int
+  editedBy           Int?      @map("edited_by")
+  editedAt           DateTime? @map("edited_at")
+  createdBy          Int       @map("created_by")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  governanceBranchId Int
+
+  governance       Governance       @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  city             City             @relation(fields: [cityId], references: [id], onDelete: NoAction)
+  document         Document?        @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser    User             @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser     User?            @relation("editedBy", fields: [editedBy], references: [id])
+  governanceBranch GovernanceBranch @relation(fields: [governanceBranchId], references: [id])
+
+  @@map("history_governance_branches")
+}
+
+enum GovernanceAdministratorProfile {
+  SOCIO
+  SOCIO_ADMINISTRADOR
+  DIRETOR
+  ADMINISTRADOR
+  CONSELHEIRO_DE_ADMINISTRACAO
+  PRESIDENTE
+  PROCURADOR
+  SECRETARIO
+  SOCIEDADE_CONSORCIADA
+  SOCIEDADE_FILIADA
+  SOCIO_CAPITALISTA
+  SOCIO_COMANDITADO
+  SOCIO_COMANDITARIO
+  SOCIO_DE_INDUSTRIA
+  SOCIO_GERENTE
+  SOCIO_INCAPAZ
+  SOCIO_MENOR
+  SOCIO_OSTENSIVO
+  TESOUREIRO
+  SOCIO_PESSOA_JURIDICA_DOMICILIADO_EXTERIOR
+  SOCIO_PESSOA_JURIDICA_DOMICILIADO_BRASIL
+  SOCIO_PESSOA_FISICA_RESIDENTE_EXTERIOR
+  SOCIO_PESSOA_FISICA_RESIDENTE_BRASIL
+  SOCIO_COM_CAPITAL
+  SOCIO_SEM_CAPITAL
+  FUNDADOR
+  SOCIO_COMANDITADO_RESIDENTE_EXTERIOR
+  SOCIO_COMANDITARIO_PESSOA_FISICA_DOMICILIADO_EXTERIOR
+  SOCIO_COMANDITARIO_PESSOA_JURIDICA_DOMICILIADO_EXTERIOR
+  SOCIO_COMANDITARIO_INCAPAZ
+  PRODUTOR_RURAL
+  COTAS_TESOURARIA
+  TITULAR_PESSOA_FISICA_RESIDENTE_OU_DOMICILIADO_BRASIL
+  TITULAR_PESSOA_FISICA_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  TITULAR_PESSOA_FISICA_INCAPAZ_OU_RELATIVAMENTE_INCAPAZ
+  TITULAR_PESSOA_FISICA_MENOR
+  ADMINISTRADOR_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  CONSELHEIRO_DE_ADMINISTRACAO_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  DIRETOR_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  PRESIDENTE_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  SOCIO_ADMINISTRADOR_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  FUNDADOR_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  PROTETOR
+  VICE_PRESIDENTE
+  TITULAR_PESSOA_JURIDICA_DOMICILIADA_BRASIL
+  TITULAR_PESSOA_JURIDICA_DOMICILIADA_EXTERIOR
+}
+
+model GovernanceAdministrator {
+  id            Int                            @id @default(autoincrement())
+  idNav         String                         @unique @default(uuid()) @map("id_nav")
+  governanceId  Int                            @map("governance_id")
+  profile       GovernanceAdministratorProfile
+  name          String
+  cnpj          String?
+  operatedAt    DateTime                       @map("operated_at")
+  leaveDate     DateTime?                      @map("leave_date")
+  termStartDate DateTime?                      @map("term_start_date")
+  termEndDate   DateTime?                      @map("term_end_date")
+  createdAt     DateTime                       @default(now()) @map("created_at")
+  updatedAt     DateTime                       @updatedAt @map("updated_at")
+
+  governance    Governance                       @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  administrator HistoryGovernanceAdministrator[]
+
+  @@map("governance_administrator")
+}
+
+model HistoryGovernanceAdministrator {
+  id              Int                            @id @default(autoincrement())
+  idNav           String                         @unique @default(uuid()) @map("id_nav")
+  governanceId    Int                            @map("governance_id")
+  profile         GovernanceAdministratorProfile
+  name            String
+  cnpj            String?
+  leaveDate       DateTime?                      @map("leave_date")
+  termStartDate   DateTime?                      @map("term_start_date")
+  termEndDate     DateTime?                      @map("term_end_date")
+  version         Int
+  administratorId Int
+  documentId      Int?                           @map("document_id")
+  operatedAt      DateTime                       @map("operated_at")
+  editedBy        Int?                           @map("edited_by")
+  editedAt        DateTime?                      @map("edited_at")
+  createdBy       Int                            @map("created_by")
+  createdAt       DateTime                       @default(now()) @map("created_at")
+  updatedAt       DateTime                       @updatedAt @map("updated_at")
+
+  governance              Governance              @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  document                Document?               @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser           User                    @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser            User?                   @relation("editedBy", fields: [editedBy], references: [id])
+  governanceAdministrator GovernanceAdministrator @relation(fields: [administratorId], references: [id], onDelete: NoAction)
+
+  @@map("history_governance_administrator")
+}
+
+model HistoryObjectPurpose {
+  id              Int       @id @default(autoincrement())
+  idNav           String    @unique @default(uuid()) @map("id_nav")
+  governanceId    Int       @map("governance_id")
+  objectPurpose   String    @map("object_purpose")
+  objectPurposeAt DateTime  @map("object_purpose_at")
+  version         Int
+  documentId      Int?      @map("document_id")
+  operatedAt      DateTime  @map("operated_at")
+  editedBy        Int?      @map("edited_by")
+  editedAt        DateTime? @map("edited_at")
+  createdBy       Int       @map("created_by")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  governance    Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+  document      Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdByUser User       @relation("createdBy", fields: [createdBy], references: [id])
+  editedByUser  User?      @relation("editedBy", fields: [editedBy], references: [id])
+
+  @@map("history_object_purpose")
+}
+
+model TaskPendency {
+  id                 Int       @id @default(autoincrement())
+  idNav              String    @unique @default(uuid()) @map("id_nav")
+  externalBuild87Id  String?   @map("external_build_87_id")
+  externalBuild184Id String?   @map("external_build_184_id")
+  title              String?   @db.Text
+  taskId             Int       @map("task_id")
+  issueAt            DateTime? @map("issue_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  status             String?   @map("status")
+  protocolId         Int?      @map("protocol_id")
+
+  protocol Protocol? @relation(fields: [protocolId], references: [id])
+  task     Task      @relation(fields: [taskId], references: [id])
+
+  @@map("task_pendencies")
+}
+
+model Order {
+  id                   Int      @id @default(autoincrement())
+  idNav                String   @unique @default(uuid()) @map("id_nav")
+  companyId            Int      @map("company_id")
+  userId               Int      @map("user_id")
+  kitId                Int      @map("kit_id")
+  cityId               Int      @map("city_id")
+  total                Float
+  netofficeIntegration Boolean  @default(false) @map("netoffice_integration")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  company    Company     @relation(fields: [companyId], references: [id])
+  user       User        @relation(fields: [userId], references: [id])
+  kit        Kit         @relation(fields: [kitId], references: [id])
+  city       City        @relation(fields: [cityId], references: [id])
+  orderItems OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id            Int      @id @default(autoincrement())
+  idNav         String   @unique @default(uuid()) @map("id_nav")
+  orderId       Int      @map("order_id")
+  serviceItemId Int      @map("service_item_id")
+  total         Float
+  cost          Float
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  order          Order           @relation(fields: [orderId], references: [id])
+  serviceItem    ServiceItem     @relation(fields: [serviceItemId], references: [id])
+  orderItemCosts OrderItemCost[]
+
+  @@map("order_items")
+}
+
+model OrderItemCost {
+  id                Int      @id @default(autoincrement())
+  idNav             String   @unique @default(uuid()) @map("id_nav")
+  orderItemId       Int      @map("order_item_id")
+  serviceItemCostId Int      @map("service_item_cost_id")
+  total             Float
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  orderItem       OrderItem       @relation(fields: [orderItemId], references: [id])
+  serviceItemCost ServiceItemCost @relation(fields: [serviceItemCostId], references: [id])
+
+  @@map("order_item_costs")
+}
+
+enum Processings {
+  PENDING
+  IN_PROGRESS
+  FINISHED
+  ERROR
+}
+
+enum Sources {
+  OPTION
+  LEAD
+}
+
+enum ContactMethod {
+  PHONE
+  WHATSAPP
+}
+
+model Lead {
+  id                Int            @id @default(autoincrement())
+  idNav             String         @unique @default(uuid()) @map("id_nav")
+  firstname         String?        @db.VarChar(255)
+  lastname          String?        @db.VarChar(255)
+  company           String?        @db.VarChar(255)
+  cnpj              String?        @db.VarChar(255)
+  state             String?        @db.VarChar(255)
+  city              String?        @db.VarChar(255)
+  email             String?        @db.VarChar(255)
+  telephone         String?        @db.VarChar(255)
+  attachment        String?        @db.VarChar(255)
+  kitRequested      String?        @map("kit_requested") @db.VarChar(255)
+  serviceRequested  String?        @map("service_requested") @db.Text
+  proposalRequested Boolean        @default(false) @map("proposal_requested")
+  proposalNumber    Int?           @default(0) @map("proposal_number")
+  status            Processings    @default(PENDING)
+  contactType       ContactMethod? @map("contact_type")
+  source            Sources?       @map("source")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  @@map("leads")
+}
+
+enum LogEvents {
+  LOGIN
+  PROJECT_VIEW
+}
+
+model Log {
+  id          Int        @id @default(autoincrement())
+  idNav       String     @unique @default(uuid()) @map("id_nav")
+  userId      Int?       @map("user_id")
+  userName    String?    @map("user_name") @db.VarChar(255)
+  user        User?      @relation(fields: [userId], references: [id])
+  companyId   Int?       @map("company_id")
+  companyName String?    @map("company_name") @db.VarChar(255)
+  company     Company?   @relation(fields: [companyId], references: [id])
+  event       LogEvents?
+  projectId   Int?       @map("project_id")
+  projectName String?    @map("project_name") @db.VarChar(255)
+  project     Project?   @relation(fields: [projectId], references: [id])
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@map("logs")
+}
+
+model HistoryMunicipalRegistration {
+  id                    Int       @id @default(autoincrement())
+  idNav                 String    @unique @default(uuid()) @map("id_nav")
+  municipalRegistration String?   @map("municipal_registration")
+  status                String?
+  counterData           String?   @map("counter_data")
+  contact               String?
+  governanceId          Int       @map("governance_id")
+  documentId            Int       @map("document_id")
+  version               Int?
+  createdBy             Int       @map("created_by")
+  editedAt              DateTime? @map("edited_at")
+  editedBy              Int?      @map("edited_by")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  document   Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  governance Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+
+  createdByUser User  @relation("HistoryMunicipalRegistrationCreatedBy", fields: [createdBy], references: [id])
+  editedByUser  User? @relation("HistoryMunicipalRegistrationEditedBy", fields: [editedBy], references: [id])
+
+  @@map("history_municipal_registrations")
+}
+
+model HubspotIntegration {
+  id           Int                      @id @default(autoincrement())
+  idNav        String                   @unique @default(uuid()) @map("id_nav")
+  eventId      String                   @unique @map("event_id")
+  eventType    String                   @map("event_type")
+  payload      Json
+  status       HubspotIntegrationStatus
+  errorMessage String?                  @map("error_message")
+  processedAt  DateTime?                @map("processed_at")
+  createdAt    DateTime                 @default(now()) @map("created_at")
+  updatedAt    DateTime                 @updatedAt @map("updated_at")
+
+  @@map("hubspot_integrations")
+}
+
+model UserGovernance {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  governanceId Int      @map("governance_id")
+  role         String   @map("role")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  governance Governance @relation(fields: [governanceId], references: [id], onDelete: Cascade)
+
+  @@map("user_governances")
+}
+
+model HubspotDealOwner {
+  id         Int      @id @default(autoincrement())
+  idNav      String   @unique @default(uuid()) @map("id_nav")
+  ownerName  String   @map("owner_name")
+  ownerEmail String   @map("owner_email")
+  externalId String   @map("external_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("hubspot_deal_owners")
+}
+
+model HubspotDealQuote {
+  id                 Int                 @id @default(autoincrement())
+  idNav              String              @unique @default(uuid()) @map("id_nav")
+  externalId         String              @map("external_id")
+  approvedAt         DateTime            @map("approved_at")
+  totalValue         Decimal             @map("total_value") @db.Decimal(15, 2)
+  documentUrl        String              @map("document_url")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  projectCommercials ProjectCommercial[]
+
+  @@map("hubspot_deal_quotes")
+}
+
+model Report {
+  id         Int      @id @default(autoincrement())
+  idNav      String   @unique @default(uuid()) @map("id_nav")
+  filters    Json
+  createdBy  Int      @map("created_by")
+  editedBy   Int?     @map("edited_by")
+  emails     Json
+  message    String
+  scheduling Json?
+  status     String   @default("PENDING")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  reportProjects ReportProject[]
+  createdByUser  User            @relation("ReportCreatedBy", fields: [createdBy], references: [id])
+  editedByUser   User?           @relation("ReportEditedBy", fields: [editedBy], references: [id])
+
+  @@map("reports")
+}
+
+model ReportProject {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  reportId  Int      @map("report_id")
+  projectId Int      @map("project_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  report  Report  @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("report_projects")
+}
+
+enum NetOfficeIntegrationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model NetOfficeIntegration {
+  id           Int                        @id @default(autoincrement())
+  idNav        String                     @unique @default(uuid()) @map("id_nav")
+  eventId      String                     @unique() @map("event_id")
+  eventType    String                     @map("event_type")
+  payload      Json
+  status       NetOfficeIntegrationStatus
+  errorMessage String?                    @map("error_message")
+  processedAt  DateTime?                  @map("processed_at")
+  createdAt    DateTime                   @default(now()) @map("created_at")
+  updatedAt    DateTime                   @updatedAt @map("updated_at")
+
+  @@map("netoffice_integrations")
+}
+
+model Squad {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  name      String
+  leader    String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  projects Project[]
+
+  @@map("squads")
+}
+
+model PaymentMethod {
+  id        Int       @id @default(autoincrement())
+  idNav     String    @unique @default(uuid()) @map("id_nav")
+  title     String    @unique @db.VarChar(255)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  projects  Project[]
+
+  @@map("payment_methods")
+}
+
+model Protocol {
+  id        Int      @id @default(autoincrement())
+  idNav     String   @unique @default(uuid()) @map("id_nav")
+  code      String   @unique @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  taskPendencies TaskPendency[]
+
+  @@map("protocols")
+}
+
+model ProjectCommercial {
+  id    Int    @id @default(autoincrement())
+  idNav String @unique @default(uuid()) @map("id_nav")
+
+  ownerId     Int @map("owner_id")
+  projectId   Int @map("project_id")
+  dealQuoteId Int @map("deal_quote_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  owner     User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  project   Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  dealQuote HubspotDealQuote @relation(fields: [dealQuoteId], references: [id], onDelete: Cascade)
+
+  @@map("project_commercials")
+}
+
+model BillingStatus {
+  id        Int       @id @default(autoincrement())
+  idNav     String    @unique @default(uuid()) @map("id_nav")
+  title     String    @unique() @map("title")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  billings  Billing[]
+
+  @@map("billing_statuses")
+}
+
+model Billing {
+  id                Int      @id @default(autoincrement())
+  idNav             String   @unique @default(uuid()) @map("id_nav")
+  noteNumber        String?  @map("note_number")
+  pendingBilling    Decimal  @default(0.00) @map("pending_billing") @db.Decimal(15, 2)
+  projectId         Int      @map("project_id")
+  billingStatusId   Int?     @map("billing_status_id")
+  invoiceDocumentId Int?     @map("invoice_document_id")
+  billingDocumentId Int?     @map("billing_document_id")
+  boletoDocumentId  Int?     @map("boleto_document_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  project         Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  billingStatus   BillingStatus? @relation(fields: [billingStatusId], references: [id], onDelete: SetNull)
+  invoiceDocument Document?      @relation("InvoiceDocument", fields: [invoiceDocumentId], references: [id], onDelete: SetNull)
+  billingDocument Document?      @relation("BillingDocument", fields: [billingDocumentId], references: [id], onDelete: SetNull)
+  boletoDocument  Document?      @relation("BoletoDocument", fields: [boletoDocumentId], references: [id], onDelete: SetNull)
+  tasks           Task[]
+
+  @@map("billings")
+}

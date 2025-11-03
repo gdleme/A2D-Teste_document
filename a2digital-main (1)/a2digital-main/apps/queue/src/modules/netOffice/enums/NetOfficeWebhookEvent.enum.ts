@@ -1,0 +1,9 @@
+export enum NetOfficeWebhookEventEnum {
+  GED = 'GED',
+  SERVICE = 'SERVICE',
+  INVOICE = 'INVOICE',
+  CUSTOMER = 'CUSTOMER',
+  BUILDER_ADD = 'BUILDER_ADD',
+  BUILDER_EDIT = 'BUILDER_EDIT',
+  SERVICES_LOTE = 'SERVICES_LOTE'
+}

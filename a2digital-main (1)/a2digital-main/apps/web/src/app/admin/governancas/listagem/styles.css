@@ -1,0 +1,58 @@
+.container-menu-include {
+  width: 240px;
+  background-color: white;
+
+  padding: 5px 10px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  position: absolute;
+
+  ul {
+    list-style: none;
+
+    li {
+      cursor: pointer;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      &:hover {
+        opacity: 0.5;
+      }
+
+      p {
+        color: var(--slate-700, #334155);
+        font-family: var(--font-roboto);
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 20px;
+        user-select: none;
+        padding: 8px 0;
+      }
+    }
+    button {
+      background: transparent;
+      border: none;
+      outline: none;
+      margin-top: 5px;
+      padding: 8px 0;
+      width: 100% !important;
+      color: #eb6209;
+
+      font-family: var(--font-roboto);
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 20px;
+
+      text-align: center;
+
+      cursor: pointer;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+  }
+}

@@ -1,0 +1,968 @@
+enum user_types {
+  a2
+  customer
+}
+
+enum roles {
+  admin
+  manager
+  coworker
+  owner
+  visitor
+}
+
+Table users {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  type user_types
+  name varchar [not null]
+  email varchar [not null]
+  role roles
+  company_id integer [ref: <> companies.id]
+  magic_hash varchar
+  magic_expiration timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table companies {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  external_id varchar [not null]
+  document varchar
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  netoffice_integration boolean [default: true]
+}
+
+Table company_departments{
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  company_id integer [not null, ref: > companies.id]
+  title string
+  description string
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table user_departments {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  user_id integer [not null, ref: <> users.id]
+  company_department_id integer [not null, ref: <> company_departments.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+enum user_project_role {
+  owner
+  admin
+  visitor
+}
+
+Table user_projects {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  user_id integer [not null, ref: <> users.id]
+  project_id integer [not null, ref: <> projects.id]
+  role user_project_role [not null]
+  can_generate_reports boolean
+  expired_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table company_department_projects {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  company_department_id integer [not null, ref: <> company_departments.id]
+  project_id integer [not null, ref: <> projects.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+enum project_status {
+  opening
+  elaboration
+  protocol
+  conclusion
+
+}
+
+Table projects {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  external_id varchar [not null]
+  comercial_ticket_number string [not null]
+  company_id integer [not null, ref: > companies.id]
+  estimated_at timestamp
+  pending boolean
+  status project_status
+  squad_id integer [ref: > squads.id]
+  payment_method_id integer [ref: > payment_methods.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table scopes {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  external_id varchar [not null]
+  title varchar [not null]
+  project_id integer [not null, ref: > projects.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table tasks {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  external_id varchar [not null]
+  scope_id integer [not null, ref: > scopes.id]
+  billing_id integer [not null, ref: > billings.id]
+  parent_task_id integer [ref: - tasks.id]
+  institution_id integer [ref: - institutions.id]
+  description string [not null]
+  assigned_to integer [not null, ref: > users.id]
+  operational_ticket string
+  protocol string
+  protocoled timestamp
+  estimated_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table institutions{
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title string
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table documents{
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  url string
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table task_documents {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title string [not null]
+  task_id integer [not null, ref: > tasks.id]
+  document_id integer [ref: > documents.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table banners {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title string
+  alt string
+  url string
+  published_at timestamp [not null]
+  unpublished_at timestamp [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table areas {
+  id integer [pk]
+  id_nav uuid [not null, unique]
+  title string [not null]
+  created_at timestamp [not null]
+  update_at timestamp [not null]
+}
+
+
+Table kits {
+  id int [pk]
+  id_nav uuid [not null, unique]
+  title string [not null]
+  description text
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table kit_service_item {
+  id int [pk]
+  id_nav uuid [not null, unique]
+  kit_id integer [not null, ref: <> kits.id]
+  service_item_id integer [not null, ref: <> service_items.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table service_items {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title string [not null]
+  description text
+  sku string [not null]
+  external_id string [not null]
+  area_id integer [not null, ref: > areas.id]
+  institution_id integer [ref: - institutions.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table service_item_documents {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  service_item_id integer [not null, ref: > service_items.id]
+  document_id integer [not null, ref: > documents.id]
+  url string
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table service_item_costs {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  service_item_id integer [not null, ref: > service_items.id]
+  title string [not null]
+  external_id string [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table price_tables {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title string [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table service_item_prices {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  service_item_id integer [not null, ref: <> service_items.id]
+  price_table_id integer [not null, ref: <> price_tables.id]
+  city_id integer [ref: <> cities.id]
+  state_id integer [ref: <> states.id]
+  price float [not null]
+  cost float
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table service_item_cost_prices {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  service_item_costs_id integer [not null, ref: <> service_item_costs.id]
+  price_table_id integer [not null, ref: <> price_tables.id]
+  city_id integer [ref: <> cities.id]
+  state_id integer [ref: <> states.id]
+  price float [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table company_price_tables {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  company_id integer [not null, ref: <> companies.id]
+  price_table_id integer [not null, ref: <> price_tables.id]
+  expired_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table notifications {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title string [not null]
+  content string [not null]
+  destination string
+  sent boolean [not null]
+  viewed boolean [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+enum cnpj_statuses {
+  NULL
+  ACTIVE
+  SUSPENDED
+  UNFIT
+  ACTIVE_AND_NON_REGULAR
+  DEACTIVATED
+}
+
+Table cnpj_status {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title cnpj_statuses [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table company_types {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title string [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table countries {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  name string [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table states {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  name string [not null]
+  country_id integer [not null, ref: > countries.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table cities {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  name string [not null]
+  state_id integer [not null, ref: > states.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table cnaes {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  code string [not null]
+  title string [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table licenses {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title string [not null]
+  phase string [not null]
+  institution_id integer [ref: - institutions.id]
+  days_before_notification integer[] [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table governances {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  cnpj string [not null]
+  owner_id integer [not null, ref: > companies.id]
+  legal_name string [not null]
+  cnpj_status_id integer [not null, ref: > cnpj_status.id]
+  company_type_id integer [not null, ref: > company_types.id]
+  share_capital float [not null]
+  stocks integer
+  holded_stock integer
+  address string [not null]
+  zipcode string [not null]
+  city_id integer [not null, ref: > cities.id]
+  constitution_at timestamp [not null]
+  registration_at timestamp [not null]
+  dissolution_at timestamp
+  state_registration string
+  nire string
+  purpose text [not null]
+  purpose_at timestamp [not null]
+  governance_parent_id integer [not null, default: 0, ref: > id]
+  is_active boolean [not null]
+  is_active_state_registration boolean
+  is_active_state_registration_at timestamp
+  is_active_municipal_registration boolean
+  is_active_municipal_registration_at timestamp
+  created_by integer [not null, ref: > users.id]
+  created_at timestamp [not null]
+  updated_by integer [not null, ref: > users.id]
+  updated_at timestamp [not null]
+}
+
+Table governance_notification_recipients {
+  id integer [pk]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  name string
+  email string [not null]
+}
+
+Table governance_cnaes {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  cnae_id integer [not null, ref: > cnaes.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table governance_licenses {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  license_id integer [not null, ref: > licenses.id]
+  issued_at timestamp [not null]
+  expired_at timestamp [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table governance_branch {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  cnpj string [not null]
+  nire string
+  purpose text [not null]
+  constitution_at timestamp [not null]
+  registration_at timestamp [not null]
+  dissolution_at timestamp
+  address string [not null]
+  zipcode string [not null]
+  city_id integer [not null, ref: > cities.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_legal_names {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  legal_name string [not null]
+  document_id integer [ref: > documents.id]
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_cnpj_status {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  cnpj_status_id integer [not null, ref: > cnpj_status.id]
+  document_id integer [ref: > documents.id]
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_company_types {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  company_type_id integer [not null, ref: > company_types.id]
+  document_id integer [ref: > documents.id]
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+enum share_capital_type {
+  Positive
+  Negative
+}
+
+Table history_share_capitals {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  share_capital_type share_capital_type
+  amount float [not null]
+  stock integer
+  holded_stock integer
+  document_id integer [ref: > documents.id]
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_addresses {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  address string [not null]
+  zipcode string [not null]
+  city_id integer [not null, ref: > cities.id]
+  document_id integer [ref: > documents.id]
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+enum state_registration_status {
+  Active
+  Closed
+  Suspended
+  None
+  INACTIVE
+  DOWNLOADED
+}
+
+Table history_state_registrations {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  state_registration string [not null]
+  status state_registration_status [not null]
+  document_id integer [ref: > documents.id]
+  version integer [not null]
+  operated_at timestamp [not null]
+  company_size string [not null]
+  tax_regime string [not null]
+  main_economic_activity string [not null]
+  registration_status_at timestamp [not null]
+  state_registration_type string [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_nires {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  nire integer
+  document_id integer [ref: > documents.id]
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_object_purposes {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  object_purpose text [not null]
+  object_purpose_at timestamp [not null]
+  document_id integer [ref: > documents.id]
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [not null, ref: > users.id]
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_governance_cnaes {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  cnae_id integer [not null, ref: > cnaes.id]
+  document_id integer [ref: > documents.id]
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_governance_licenses {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  license_id integer [not null, ref: > licenses.id]
+  issued_at timestamp [not null]
+  expired_at timestamp
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  status text
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_governance_license_documents {
+  id                         integer [primary key, increment]
+  history_governance_license_id integer  [ref: > history_governance_licenses.id]
+  document_id                 integer [ ref: > documents.id]
+
+  Indexes {
+    (history_governance_license_id, document_id) [unique, name: "history_governance_license_document_idx"]
+  }
+
+}
+
+Table history_governance_branches {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  governance_branch_id integer [not null, ref: > governance_branch.id]
+  purpose text [not null]
+  complement string
+  address string [not null]
+  zipcode string [not null]
+  city_id integer [not null, ref: > cities.id]
+  document_id integer [ref: > documents.id]
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  edited_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+enum governance_administrators_profile {
+  SOCIO
+  SOCIO_ADMINISTRADOR
+  DIRETOR
+  ADMINISTRADOR
+  CONSELHEIRO_DE_ADMINISTRACAO
+  PRESIDENTE
+  PROCURADOR
+  SECRETARIO
+  SOCIEDADE_CONSORCIADA
+  SOCIEDADE_FILIADA
+  SOCIO_CAPITALISTA
+  SOCIO_COMANDITADO
+  SOCIO_COMANDITARIO
+  SOCIO_DE_INDUSTRIA
+  SOCIO_GERENTE
+  SOCIO_INCAPAZ
+  SOCIO_MENOR
+  SOCIO_OSTENSIVO
+  TESOUREIRO
+  SOCIO_PESSOA_JURIDICA_DOMICILIADO_EXTERIOR
+  SOCIO_PESSOA_JURIDICA_DOMICILIADO_BRASIL
+  SOCIO_PESSOA_FISICA_RESIDENTE_EXTERIOR
+  SOCIO_PESSOA_FISICA_RESIDENTE_BRASIL
+  SOCIO_COM_CAPITAL
+  SOCIO_SEM_CAPITAL
+  FUNDADOR
+  SOCIO_COMANDITADO_RESIDENTE_EXTERIOR
+  SOCIO_COMANDITARIO_PESSOA_FISICA_DOMICILIADO_EXTERIOR
+  SOCIO_COMANDITARIO_PESSOA_JURIDICA_DOMICILIADO_EXTERIOR
+  SOCIO_COMANDITARIO_INCAPAZ
+  PRODUTOR_RURAL
+  COTAS_TESOURARIA
+  TITULAR_PESSOA_FISICA_RESIDENTE_OU_DOMICILIADO_BRASIL
+  TITULAR_PESSOA_FISICA_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  TITULAR_PESSOA_FISICA_INCAPAZ_OU_RELATIVAMENTE_INCAPAZ
+  TITULAR_PESSOA_FISICA_MENOR
+  ADMINISTRADOR_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  CONSELHEIRO_DE_ADMINISTRACAO_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  DIRETOR_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  PRESIDENTE_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  SOCIO_ADMINISTRADOR_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  FUNDADOR_RESIDENTE_OU_DOMICILIADO_EXTERIOR
+  PROTETOR
+  VICE_PRESIDENTE
+  TITULAR_PESSOA_JURIDICA_DOMICILIADA_BRASIL
+  TITULAR_PESSOA_JURIDICA_DOMICILIADA_EXTERIOR
+}
+
+Table governance_administrators {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  profile governance_administrators_profile [not null]
+  name string [not null]
+  cnpj string
+  operation_date timestamp [not null]
+  leave_date timestamp
+  term_start_date timestamp
+  term_end_date timestamp
+  created_at timestmap [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_governance_administrators {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  governance_id integer [not null, ref: > governances.id]
+  administrator_id integer [not null, ref: > governance_administrators.id]
+  profile governance_administrators_profile [not null]
+  name string [not null]
+  cnpj string
+  operation_date timestamp [not null]
+  leave_date timestamp
+  term_start_date timestamp
+  term_end_date timestamp
+  version integer [not null]
+  operated_at timestamp [not null]
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  edited_at timestamp
+  created_at timestmap [not null]
+  updated_at timestamp [not null]
+}
+
+Table task_pendencies {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  external_build_87_id string [not null]
+  external_build_184_id string [not null]
+  title string
+  task_id integer [not null, ref: > tasks.id]
+  issue_at timestamp [not null]
+  status string
+  protocol_id integer [ref: > protocols.id]
+  created_at timestmap [not null]
+  updated_at timestamp [not null]
+}
+
+Table orders {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  company_id integer [not null, ref: > companies.id]
+  user_id integer [not null, ref: > users.id]
+  kit_id integer [not null, ref: > kits.id]
+  city_id integer [not null, ref: > cities.id]
+  total float [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table order_items {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  order_id integer [not null, ref: > orders.id]
+  service_item_id integer [not null, ref: > service_items.id]
+  total float [not null]
+  cost float [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table order_item_costs {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  order_item_id integer [not null, ref: > order_items.id]
+  service_item_cost_id integer [not null, ref: > service_item_costs.id]
+  total float [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table leads {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  firstname string [not null]
+  lastname string [not null]
+  company string [not null]
+  cnpj string
+  state string [not null]
+  city string [not null]
+  email string [not null]
+  telephone string [not null]
+  attachment string
+  kit_requested string [not null]
+  service_requested text [not null]
+  proposal_number integer [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+enum log_events {
+  login
+  project_view
+}
+
+Table logs {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  user_id integer
+  user_name string
+  company_id integer
+  company_name string
+  event log_events
+  project_id integer
+  project_name string
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table history_municipal_registrations {
+  id             integer [PK]
+  id_nav         uuid [not null, unique]
+  municipal_registration string
+  status         string
+  counter_data   string
+  contact        string
+  governance_id  integer [not null, ref: > governances.id]
+  document_id    integer [not null, ref: > documents.id]
+  version        integer
+  created_by     integer [not null, ref: > users.id]
+  edited_at      timestamp
+  edited_by      integer [ref: > users.id]
+  created_at     timestamp [not null]
+  updated_at     timestamp [not null]
+}
+
+Table hubspot_integrations {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  event_id string [not null, unique]
+  event_type string [not null]
+  payload json [not null]
+  status string [not null]
+  error_message text
+  processed_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table user_governances {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  user_id integer [not null, ref: > users.id]
+  governance_id integer [not null, ref: > governances.id]
+  role string [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table hubspot_deal_owners {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  owner_name varchar [not null]
+  owner_email varchar [not null]
+  external_id varchar [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table hubspot_deal_quotes {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  approved_at timestamp
+  total_value float
+  external_id varchar [not null]
+  document_url varchar [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table reports {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  filters jsonb
+  created_by integer [not null, ref: > users.id]
+  edited_by integer [ref: > users.id]
+  emails jsonb
+  message text
+  scheduling jsonb
+  status string
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table report_projects {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  report_id integer [not null, ref: > reports.id]
+  project_id integer [not null, ref: > projects.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table netoffice_integrations {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  event_id string [not null, unique]
+  event_type string [not null]
+  payload json [not null]
+  status string [not null]
+  error_message text
+  processed_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table squads {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  name string [not null]
+  leader string
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table payment_methods {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title string [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table protocols {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  code string [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table project_commercials {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  owner_id integer [not null, ref: > users.id]
+  deal_quote_id integer [ref: > hubspot_deal_quotes.id]
+  project_id integer [not null, ref: > projects.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table billing_statuses {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  title string [not null, unique]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table billings {
+  id integer [PK]
+  id_nav uuid [not null, unique]
+  note_number varchar
+  project_id integer [not null, ref: > projects.id]
+  billing_status_id integer [not null, ref: > billing_statuses.id]
+  pending_billing float
+  invoice_document_id integer [ref: > documents.id]
+  billing_document_id integer [ref: > documents.id]
+  boleto_document_id integer [ref: > documents.id]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}

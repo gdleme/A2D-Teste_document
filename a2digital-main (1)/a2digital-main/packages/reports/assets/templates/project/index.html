@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main
+      style="
+        width: 800px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      "
+    >
+      <div class="content-page-1">
+        <div class="header">
+          <h2 class="current-date">{{currentDate}}</h2>
+        </div>
+        <img
+          alt="logo"
+          class="logo"
+          src="data:image/png;base64,{{logoImage}}"
+        />
+        <div>
+          <h2>Relatório do projeto {{commercialTicket}}</h2>
+          <p>{{projectTitle}}</p>
+        </div>
+      </div>
+
+      <div class="content-summary">
+        <h2>Indíce</h2>
+        <ul class="summary-list">
+          <li>
+            Dashboard...........................................................................................................3
+          </li>
+          <li>
+            Comercial.............................................................................................................4
+          </li>
+          <li>
+            Operacional..........................................................................................................5
+          </li>
+          <!-- <li>
+            Financeiro..................................................................................................1
+          </li>
+          <li>
+            Anexos.......................................................................................................1
+          </li> -->
+        </ul>
+      </div>
+
+      <div class="page-break" />
+      <div class="content-dashboard">
+        <div class="chart-card">
+          <h1 class="chart-title">Status de Serviços</h1>
+          <canvas id="primary-chart" width="780" height="300"></canvas>
+        </div>
+
+        <div class="chart-card" style="margin-top: 20px">
+          <h1 class="chart-title">Serviços por Período</h1>
+          <canvas id="secondary-chart" width="780" height="300"></canvas>
+        </div>
+      </div>
+
+      <div class="page-break" />
+      <div class="content-dashboard">
+        <div class="chart-card">
+          <h1 class="chart-title">Serviços por Estados</h1>
+          <canvas id="tertiary-chart" width="780" height="500"></canvas>
+        </div>
+      </div>
+
+      <div class="content-commercial">
+        <h2>Comercial</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Proposta</th>
+              <th>Solicitante</th>
+              <th>E-mail</th>
+              <th style="text-align: center">Data de aprovação</th>
+              <th style="text-align: center">Valor da proposta</th>
+              <th>Pagina Anexo</th>
+            </tr>
+          </thead>
+
+          <tbody id="commercial-table-rows"></tbody>
+        </table>
+
+        <!-- <h2>Financeiro</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Nr. Nota</th>
+              <th>Fatura</th>
+              <th>Valor recebido</th>
+              <th>Valor em aberto</th>
+              <th>Pagina Anexo</th>
+            </tr>
+          </thead>
+
+          <tbody id="finance-table-rows"></tbody>
+
+          <tfoot>
+            <tr id="finance-table-rows-total"></tr>
+          </tfoot>
+        </table>
+
+        <h2>Nota de débito</h2> -->
+
+        <!-- <table>
+          <thead>
+            <tr>
+              <th>Descrição</th>
+              <th>Valor adiantado</th>
+              <th>Valor recebido</th>
+              <th>Valor em aberto</th>
+              <th>Pagina Anexo</th>
+            </tr>
+          </thead>
+
+          <tbody id="debit-table-rows"></tbody>
+
+          <tfoot>
+            <tr id="debit-table-rows-total"></tr>
+          </tfoot>
+        </table> -->
+      </div>
+
+      <div class="page-break" />
+      <div class="content-commercial">
+        <h2 style="margin-top: -6px">Operacional</h2>
+        <table border="1" id="operational-table">
+          <tbody id="operational-table-rows"></tbody>
+        </table>
+      </div>
+    </main>
+  </body>
+
+  <script>
+    Chart.defaults.color = "black";
+    Chart.defaults.font.size = 14;
+    Chart.defaults.font.family = "Arial";
+    const backgroundColor = [
+      "#FF5733",
+      "#8D34F9",
+      "#FF6D01",
+      "#FBBC04",
+      "#34A853",
+      "#A642F4",
+      "#4285F4",
+    ];
+    const status = [
+      "A iniciar",
+      "Em andamento",
+      "Aguardando cliente",
+      "Indefirido",
+      "Concluido",
+      "Rejeitado",
+      "Cancelado",
+    ];
+
+    const tasksByStatus = {{tasksStatus}};
+
+    const calloutLinesPlugin = (id) => {
+      return {
+        id: id,
+        afterDatasetDraw(chart) {
+          const { ctx, data: chartData, chartArea } = chart;
+          const meta = chart.getDatasetMeta(0);
+          const dataset = chartData.datasets[0].data;
+          const total = dataset.reduce((a, b) => a + b, 0);
+
+          const leftLabels = [];
+          const rightLabels = [];
+
+          meta.data.forEach((arc, i) => {
+            const value = dataset[i];
+            if (value === 0) return;
+
+            const radius = arc.outerRadius;
+            const angle = (arc.startAngle + arc.endAngle) / 2;
+            const x = arc.x + Math.cos(angle) * radius;
+            const y = arc.y + Math.sin(angle) * radius;
+
+            // Posição do label fora da pizza
+            const offset = 20;
+            let labelX = arc.x + Math.cos(angle) * (radius + offset);
+            let labelY = arc.y + Math.sin(angle) * (radius + offset);
+
+            // Evita sobreposição: separa labels à esquerda e direita
+            const labelsArray = Math.cos(angle) >= 0 ? rightLabels : leftLabels;
+            while (labelsArray.some((uY) => Math.abs(uY - labelY) < 12)) {
+              labelY += Math.sin(angle) >= 0 ? 12 : -12;
+            }
+            labelsArray.push(labelY);
+
+            // Desenha linha de ligação
+            ctx.save();
+            ctx.setLineDash([1, 1]);
+            ctx.strokeStyle = "black";
+            ctx.fillStyle = "black";
+            ctx.font = "12px Arial";
+
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(labelX, labelY);
+            ctx.stroke();
+
+            // Desenha label com porcentagem
+            const percentage = ((value / total) * 100).toFixed(0) + "%";
+            ctx.textAlign = Math.cos(angle) >= 0 ? "left" : "right";
+            ctx.textBaseline = "middle";
+            ctx.fillText(
+              `${chartData.labels[i]} ${percentage}`,
+              labelX,
+              labelY,
+            );
+
+            ctx.restore();
+          });
+        },
+      };
+    };
+
+    new Chart(document.getElementById("primary-chart"), {
+      type: "pie",
+      data: {
+        labels: status,
+        datasets: [{ data: tasksByStatus, backgroundColor: backgroundColor }],
+      },
+      options: {
+        responsive: false,
+        plugins: { legend: { display: true, position: "left" } },
+        layout: { padding: { top: 50, bottom: 50, left: 10, right: 10 } },
+      },
+      plugins: [calloutLinesPlugin("calloutLines-1")],
+    });
+
+    const tasksByPeriod = {{tasksStatusByPeriod}}
+
+    new Chart(document.getElementById("secondary-chart"), {
+      type: "pie",
+      data: {
+        labels: status,
+        datasets: [{ data: tasksByPeriod, backgroundColor: backgroundColor }],
+      },
+      options: {
+        responsive: false,
+        plugins: { legend: { display: true, position: "left" } },
+        layout: { padding: { top: 50, bottom: 50, left: 10, right: 10 } },
+      },
+      plugins: [calloutLinesPlugin("calloutLines-2")],
+    });
+
+    const tasksByServiceUF = {{tasksStatusByServiceUF}}
+
+    new Chart(document.getElementById("tertiary-chart"), {
+      type: "bar",
+      data: {
+        labels: tasksByServiceUF.map((item) => `${item.id} : ${item.value}`),
+        datasets: [
+          {
+            barThickness: 40,
+            backgroundColor: "#FF6D01",
+            data: tasksByServiceUF.map((item) => item.value),
+          },
+        ],
+      },
+      options: {
+        responsive: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: "Quantidade de serviços" },
+          },
+        },
+      },
+    });
+  </script>
+
+  <script>
+    const commercialTableRowsData = {{commercialData}}
+
+    console.log('ola');
+    
+    console.log(JSON.stringify(commercialTableRowsData, null, 2));
+
+    const commercialTable = commercialTableRowsData
+      .map(
+        (d) =>
+          `<tr>
+            <td>${d.proposal}</td>
+            <td>${d.name}</td>
+            <td>${d.email}</td>
+            <td style="text-align: center">${d.approvedAt}</td>
+            <td style="text-align: center">${d.totalValue}</td>
+            ${d.document?.includes('http') ? '<td></td>' : `<td>${d.document}</td>`}
+          </tr>`,
+      )
+      .join("");
+
+    document.getElementById("commercial-table-rows").innerHTML =
+      commercialTable;
+
+    const scopes = {{operationalData}}
+
+    const tbody = document.getElementById("operational-table-rows");
+
+    scopes.forEach((scope, scopeIndex) => {
+      scope.tasks.forEach((task, taskIndex) => {
+        // Linha do Pacote
+        let trScope = document.createElement("tr");
+        let thScopeTitle = document.createElement("th");
+        thScopeTitle.textContent = "Pacote";
+        let thScopeValue = document.createElement("th");
+        thScopeValue.colSpan = 4
+        thScopeValue.textContent = scope.title;
+        trScope.appendChild(thScopeTitle);
+        trScope.appendChild(thScopeValue);
+        tbody.appendChild(trScope);
+
+        // Linha em branco para espaçamento
+        let trSpacer = document.createElement("tr");
+        let tdSpacer = document.createElement("td");
+        tdSpacer.colSpan = 4;
+        tdSpacer.style.height = "5px";
+        tdSpacer.style.borderLeftColor = "transparent";
+        tdSpacer.style.borderRightColor = "transparent";
+        tdSpacer.innerHTML = "&nbsp;";
+        trSpacer.appendChild(tdSpacer);
+        tbody.appendChild(trSpacer);
+
+        // Linha do Serviço
+        let trTask = document.createElement("tr");
+        let thTaskTitle = document.createElement("th");
+        thTaskTitle.textContent = "Serviço";
+        let thTaskValue = document.createElement("th");
+        thTaskValue.colSpan = 4;
+        thTaskValue.textContent = task.title;
+        trTask.appendChild(thTaskTitle);
+        trTask.appendChild(thTaskValue);
+        trTask.querySelectorAll("th, td").forEach((cell) => {
+          cell.style.color = "black";
+          cell.style.backgroundColor = "transparent";
+        });
+        tbody.appendChild(trTask);
+
+        // Linha do cabeçalho das pendências
+        let trHeader = document.createElement("tr");
+        ["Status", "Protocolo", "Histórico", "Data de aprovação", "Pagina Anexo"].forEach(
+          (text) => {
+            let th = document.createElement("th");
+            th.textContent = text;
+            if (text === "Data de aprovação") th.style.textAlign = "center";
+            trHeader.appendChild(th);
+          },
+        );
+        trHeader.querySelectorAll("th, td").forEach((cell) => {
+          cell.style.color = "black";
+          cell.style.backgroundColor = "transparent";
+        });
+        tbody.appendChild(trHeader);
+
+        // Linhas das pendências
+        task.pendencies.forEach((pendency) => {
+          let tr = document.createElement("tr");
+
+          let tdStatus = document.createElement("td");
+          tdStatus.textContent = pendency.status;
+          tr.appendChild(tdStatus);
+
+          let tdProtocol = document.createElement("td");
+          tdProtocol.textContent = pendency.protocol;
+          tr.appendChild(tdProtocol);
+
+          let tdHistory = document.createElement("td");
+          tdHistory.textContent = `${pendency.title || ''}`;
+          tr.appendChild(tdHistory);
+
+          let tdApproval = document.createElement("td");
+          tdApproval.textContent = pendency.approvalDate;
+          tdApproval.style.textAlign = "center";
+          tr.appendChild(tdApproval);
+
+          let tdPage = document.createElement("td");
+          tdPage.textContent = pendency?.document?.includes('http') ? '' : pendency.document;
+          tr.appendChild(tdPage);
+
+          tbody.appendChild(tr);
+        });
+
+        // Linha em branco para espaçamento
+        const isLastPacote = scopeIndex === scopes.length - 1;
+        const isLastTask = taskIndex === scope.tasks.length - 1;
+
+        if (!(isLastPacote && isLastTask)) {
+          let trSpacer2 = document.createElement("tr");
+          let tdSpacer2 = document.createElement("td");
+          tdSpacer2.colSpan = 5; // ocupa todas as colunas
+          tdSpacer2.style.height = "6px";
+          tdSpacer2.style.borderLeftColor = "transparent";
+          tdSpacer2.style.borderRightColor = "transparent";
+          tdSpacer2.innerHTML = "&nbsp;";
+          trSpacer2.appendChild(tdSpacer2);
+          tbody.appendChild(trSpacer2);
+        }
+      });
+    });
+  </script>
+</html>

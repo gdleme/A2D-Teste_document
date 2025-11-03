@@ -1,0 +1,25 @@
+{
+  "name": "transactional",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/emails/index.js",
+  "types": "dist/emails/index.d.ts",
+  "workspaces": [".react-email"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "email dev -p 3004"
+  },
+  "prettier": {
+    "printWidth": 160
+  },
+  "dependencies": {
+    "@react-email/components": "0.0.23",
+    "react": "^18.2.0",
+    "react-email": "3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.0",
+    "@types/react": "^18.2.20",
+    "typescript": "^5.1.3"
+  }
+}

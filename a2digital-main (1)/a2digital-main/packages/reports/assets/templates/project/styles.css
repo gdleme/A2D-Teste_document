@@ -1,0 +1,142 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+}
+
+.content-page-1 {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  position: relative;
+}
+
+.content-page-1 .header {
+  display: flex;
+  justify-content: flex-end;
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.content-page-1 .current-date {
+  color: #000;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.logo {
+  width: 607px;
+  height: 169px;
+  flex-shrink: 0;
+  aspect-ratio: 607 / 169;
+}
+
+.content-page-1 h2 {
+  color: #000;
+  font-size: 40px;
+  font-weight: 700;
+  margin: 0.5rem 0;
+}
+
+.content-page-1 p {
+  color: #000;
+  font-size: 32px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.content-summary {
+  width: 100%;
+  height: 100vh;
+}
+
+.content-summary h2 {
+  color: #000;
+  font-size: 40px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  text-align: center;
+}
+
+.summary-list {
+  padding: 0;
+  margin-left: 20px;
+  font-size: 18px;
+  line-height: 1.8;
+  list-style: none;
+  color: black;
+}
+
+.content-dashboard {
+  width: 100%;
+  padding-top: 5px;
+}
+
+.chart-card {
+  display: flex;
+  margin-left: 0.7%;
+  margin-right: 0.7%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.chart-title {
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: black;
+}
+
+.page-break {
+  page-break-before: always;
+  break-before: page;
+}
+
+/* .content-commercial {} */
+
+.content-commercial h2 {
+  color: #000;
+  font-size: 40px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  text-align: center;
+}
+
+.content-commercial table {
+  width: 95%;
+  margin-left: 20px;
+  border-collapse: collapse;
+}
+
+.content-commercial th {
+  background-color: #f08019;
+  color: #fff;
+  font-size: 14px;
+}
+
+.content-commercial th,
+.content-commercial td {
+  border: 1px solid #f08019;
+  padding: 8px;
+  text-align: left;
+}

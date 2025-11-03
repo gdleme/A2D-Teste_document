@@ -1,0 +1,66 @@
+.chart-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  button:nth-child(1) {
+    background-color: transparent;
+    border: none;
+
+    padding-left: 20px;
+  }
+
+  button:nth-child(3) {
+    background-color: transparent;
+    border: none;
+
+    margin-left: 60px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+.chart-content {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.y-axis-container {
+  width: 60px;
+  height: 300px;
+  background: white;
+  z-index: 10;
+  position: sticky;
+  left: 0;
+}
+
+.chart-container {
+  width: 100%;
+  max-width: 1200px;
+  overflow: hidden;
+}
+
+.container-stacked-bar-chart {
+  position: relative;
+
+  button {
+    position: absolute;
+    top: 40%;
+    border: none;
+    cursor: pointer;
+    background-color: transparent;
+
+    z-index: 111;
+  }
+
+  button:first-child {
+    left: 5px;
+  }
+
+  button:last-child {
+    right: 5px;
+  }
+}

@@ -1,0 +1,90 @@
+export interface IBusinessDTO {
+  id: string;
+  idcliente: string;
+  fornecedor: string;
+  vendedor: string;
+  data_emissao: string;
+  data_entrega: string;
+  plano_venda: string;
+  obs: string;
+  desconto: string;
+  ipi: string;
+  valor_total: string;
+  transportador: string;
+  forma_pagamento: string;
+  status: string;
+  status_financeiro: string | null;
+  cond_pagamento: string;
+  data_pedido: string | null;
+  data_cobranca: string;
+  cfp: string | null;
+  nome_cliente: string;
+  nfe_status: string | null;
+  operador: string;
+  categoria: string | null;
+  centro_custo: string | null;
+  status_venda: string;
+  data_venda: string;
+  operador_venda: string;
+  tags: string;
+  etapa: string;
+  etapa_posicao: string;
+  etapa_id: string;
+  board_id: string;
+  data_desistencia: string | null;
+  data_valida: string;
+  motivo_desistencia: string | null;
+  cliente_entrega: string;
+  cliente_faturamento: string;
+  cod_ref: string;
+  cod_parceiro: string | null;
+  termo: string | null;
+  seguidores: string | null;
+  score: string;
+  parceiro: string;
+  data_limite: string | null;
+  projeto_id: string;
+  vlr_frete: string;
+  vlr_desconto: string;
+  porcentagem_desconto: string;
+  campos_adicionais_list: [];
+  itens: IBusinessItemDTO[];
+  conexoes: ConexoesDTO;
+}
+
+export interface ConexoesDTO {
+  ref_id: string;
+  tabela: string;
+}
+
+export interface IBusinessItemDTO {
+  id: string;
+  idpedido: string;
+  quantidade: string;
+  produto: string;
+  valor_unit: string;
+  valor_total: string;
+  fornecedor: string | null;
+  obs_produto: string;
+  obs_producao: string;
+  ipi: string | null;
+  pontuacao_venda: string;
+  data: string;
+  tipo: string;
+  app_validacao: string;
+  app_data_validacao: string | null;
+  app_obs: string | null;
+  status: string;
+  pai: string;
+  validade: string | null;
+  periodicidade: string;
+  qtd_periodicidade: string;
+  cod_ref: string;
+  status_checkout: string;
+  origem_faturamento: string;
+  fornecedor_id: string;
+  vlr_frete: string;
+  vlr_desconto: string;
+  vlr_custo: string;
+  vlr_lucro: string;
+}

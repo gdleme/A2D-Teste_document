@@ -1,0 +1,27 @@
+{
+  "name": "@a2digital/reports",
+  "version": "0.0.1",
+  "description": "Pacote para geração de relatórios",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc",
+    "postinstall": "npx puppeteer browsers install chrome"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/pdfkit": "^0.17.3",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "axios": "1.6.0",
+    "canvas": "^3.2.0",
+    "chartjs-node-canvas": "^5.0.0",
+    "csv-stringify": "^6.6.0",
+    "json-as-xlsx": "^2.5.6",
+    "pdf-lib": "^1.17.1",
+    "pdfkit": "^0.17.2",
+    "puppeteer": "^24.22.0"
+  }
+}

@@ -1,0 +1,51 @@
+# This file controls the behavior of Trunk: https://docs.trunk.io/cli
+# To learn more about the format of this file, see https://docs.trunk.io/reference/trunk-yaml
+version: 0.1
+cli:
+  version: 1.22.10
+plugins:
+  sources:
+    - id: trunk
+      ref: v1.6.7
+      uri: https://github.com/trunk-io/plugins
+runtimes:
+  enabled:
+    - python@3.10.8
+    - node@18.20.5
+lint:
+  enabled:
+    - biome@1.9.4
+    - trufflehog@3.88.15
+    - checkov@3.2.382
+    - git-diff-check
+    - markdownlint@0.44.0
+    - osv-scanner@1.9.2
+    - oxipng@9.1.4
+    - svgo@3.3.2
+    - taplo@0.9.3
+    - terrascan@1.19.1
+    - trivy@0.60.0
+    - yamllint@1.35.1
+  disabled:
+    - eslint
+    - prettier
+    - hadolint
+  ignore:
+    - linters: [ALL]
+      paths:
+        - .devcontainer/Dockerfile
+        - packages/database/prisma/migrations/migration_lock.toml
+        - apps/api/deploy.md
+        - apps/queue/deploy.md
+        - apps/web/deploy.md
+        - pnpm-lock.yaml
+actions:
+  disabled:
+    - npm-check-pre-push
+  enabled:
+    - trunk-check-pre-commit
+    - npm-check
+    - trunk-announce
+    - trunk-check-pre-push
+    - trunk-fmt-pre-commit
+    - trunk-upgrade-available

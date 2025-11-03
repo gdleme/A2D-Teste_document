@@ -1,0 +1,134 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { ESortTypes } from 'src/modules/corporate/governance/enums/SortTypes.enum';
+import type { IDocumentsRepository } from 'src/modules/documents/repositories/DocumentsRepository/IDocumentsRepository';
+import { StorageService } from 'storage';
+import type { IUpdateHistoryCnaeDTO } from '../../dtos/UpdateHistories.dto';
+import type { IGovernancesRepository } from '../../repositories/GovernancesRepository/governance.repository.interface';
+import type { IHistoryCnaesRepository } from '../../repositories/HistoryCnaesRepository/historyCnaes.repository.interface';
+
+@Injectable()
+export class HistoryCnaesService {
+  private readonly containerName = 'governance-';
+  constructor(
+    @Inject('IHistoryCnaesRepository')
+    private historyCnaesRepository: IHistoryCnaesRepository,
+    @Inject('IGovernancesRepository')
+    private governancesRepository: IGovernancesRepository,
+    @Inject('IDocumentsRepository')
+    private documentsRepository: IDocumentsRepository,
+    @Inject(StorageService)
+    private readonly storageService: StorageService
+  ) {}
+
+  public async listByGovernanceId({
+    governanceId,
+    search,
+    createdAt,
+    operatedAt
+  }: {
+    governanceId: string;
+    search?: string;
+    createdAt: ESortTypes;
+    operatedAt: ESortTypes;
+  }) {
+    const governance = await this.governancesRepository.findById(governanceId);
+
+    if (!governance) {
+      throw new NotFoundException(`Governance with id = ${governanceId} not found`);
+    }
+
+    return this.historyCnaesRepository.listByGovernanceId({
+      governanceId: governance.id,
+      search,
+      operatedAt,
+      createdAt
+    });
+  }
+
+  public async uploadDocument({
+    idNav,
+    file,
+    cnpj
+  }: {
+    idNav: string;
+    file: Express.Multer.File;
+    cnpj: string;
+  }) {
+    const historyCnae = await this.historyCnaesRepository.findById(idNav);
+
+    if (!historyCnae) {
+      throw new NotFoundException(`History cnae with id = ${idNav} not found`);
+    }
+
+    const documentUploaded = await this.storageService.uploadFile(file, this.containerName + cnpj);
+
+    const document = await this.documentsRepository.create({
+      url: documentUploaded.fileName
+    });
+
+    await this.historyCnaesRepository.updateDocument(historyCnae.id, document.id);
+
+    return {
+      id: document.idNav
+    };
+  }
+
+  public async create(data: {
+    governanceId: number;
+    createdBy: number;
+    operatedAt: Date;
+    code: string;
+    title: string;
+    document: Express.Multer.File;
+    cnpj: string;
+  }): Promise<any> {
+    let document = null;
+    const createdAt = new Date();
+
+    if (data.document) {
+      const documentUploaded = await this.storageService.uploadFile(
+        data.document,
+        this.containerName + data.cnpj
+      );
+
+      document = await this.documentsRepository.create({
+        url: documentUploaded.fileName
+      });
+    }
+
+    return this.historyCnaesRepository.create({
+      governanceId: data.governanceId,
+      createdAt,
+      createdBy: data.createdBy,
+      operatedAt: data.operatedAt,
+      code: data.code,
+      title: data.title,
+      documentId: document?.id
+    });
+  }
+
+  public async update(data: Record<string, unknown>) {
+    const id = String(data['id']);
+    const editedBy = Number(data.editedBy);
+    const operatedAt = new Date(String(data['operated_at']));
+    const code = String(data['code']);
+    const title = String(data['title']);
+
+    const history = await this.historyCnaesRepository.findById(id);
+
+    if (!history) {
+      throw new NotFoundException(`History with id = ${id} not found`);
+    }
+
+    const cnaeToUpdate: IUpdateHistoryCnaeDTO = {
+      id: history.id,
+      operatedAt,
+      code,
+      title,
+      editedBy,
+      version: history.version + 1
+    };
+
+    await this.historyCnaesRepository.update(cnaeToUpdate);
+  }
+}

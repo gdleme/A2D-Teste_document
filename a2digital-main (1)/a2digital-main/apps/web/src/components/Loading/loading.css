@@ -1,0 +1,42 @@
+:root {
+  --primary-color: #eb6209;
+  --background-color: #f0f2f5;
+  --text-color: #333;
+  --font-size: 16px;
+  --spinner-size: 50px;
+  --spinner-border-width: 5px;
+  --spinner-animation-duration: 1s;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  text-align: center;
+}
+
+.spinner {
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  border: var(--spinner-border-width) solid rgba(0, 0, 0, 0.1);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: spin var(--spinner-animation-duration) linear infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-container p {
+  font-size: var(--font-size);
+  font-weight: bold;
+  color: var(--primary-color);
+}

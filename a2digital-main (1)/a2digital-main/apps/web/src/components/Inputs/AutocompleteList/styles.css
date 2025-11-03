@@ -1,0 +1,104 @@
+.autocomplete-list-items {
+  display: flex;
+  justify-content: space-between;
+}
+
+.autocomplete-list-items-title {
+  margin: 0;
+  margin-left: 15px;
+  margin-bottom: 5px;
+  font-size: 14px;
+  font-family: var(--font-roboto);
+}
+
+.autocomplete-list-items-close {
+  margin: 0;
+  margin-right: 15px;
+  margin-bottom: 5px;
+  font-size: 14px;
+  font-family: var(--font-roboto);
+  cursor: pointer;
+}
+
+.MuiAutocomplete-option {
+  color: black !important;
+  font-family: var(--font-roboto);
+  font-size: 12px !important;
+  font-style: normal;
+  font-weight: 400 !important;
+  line-height: 20px;
+}
+
+.MuiAutocomplete-root .MuiOutlinedInput-root {
+  height: 44px !important;
+  padding: 0 9px;
+  background: white !important;
+  border-radius: 8px;
+  color: black;
+  font-family: var(--font-roboto);
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: 500 !important;
+  line-height: 20px;
+  :hover .MuiOutlinedInput-notchedOutline {
+    border: 2px solid var(--primary) !important;
+  }
+
+  input::placeholder {
+    color: #aaaaaa;
+    opacity: 1;
+    font-family: var(--font-roboto) !important;
+  }
+}
+
+.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--primary) !important;
+}
+
+.MuiAutocomplete-root .MuiOutlinedInput-notchedOutline {
+  border: 2px solid #d0d5dd;
+  :hover {
+    border: 2px solid var(--primary) !important;
+  }
+  .Mui-focused {
+    border: 2px solid var(--primary) !important;
+  }
+}
+
+.MuiAutocomplete-root .MuiSvgIcon-root {
+  font-size: 30px !important;
+  margin-top: -2px !important;
+}
+
+.MuiAutocomplete-root .MuiButtonBase-root {
+  .MuiAutocomplete-clearIndicator {
+    svg {
+      font-size: 20px !important;
+      padding: 0 !important;
+    }
+  }
+}
+
+.MuiFormLabel-root.Mui-focused {
+  color: var(--primary) !important;
+  margin-top: 1.6;
+}
+
+.MuiChip-label {
+  color: black;
+  font-family: var(--font-roboto);
+  font-size: 12px !important;
+  font-style: normal;
+  font-weight: 400 !important;
+  line-height: 20px;
+}
+
+.MuiChip-root .MuiChip-deleteIcon {
+  font-size: 15px !important;
+  fill: #aaaaaa !important;
+}
+
+.MuiAutocomplete-root .MuiOutlinedInput-root .MuiAutocomplete-input {
+  padding-top: 0 !important;
+  padding-bottom: 0px !important;
+}

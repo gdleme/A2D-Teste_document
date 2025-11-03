@@ -1,0 +1,12 @@
+.success-message-container-10 {
+  color: #000;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 36px;
+  margin-bottom: 20px;
+
+  span {
+    color: #037847;
+  }
+}

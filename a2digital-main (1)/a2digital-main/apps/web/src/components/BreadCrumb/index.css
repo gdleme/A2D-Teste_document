@@ -1,0 +1,23 @@
+ul.breadcrumb li {
+  display: inline;
+  font-size: 12px;
+}
+
+ul.breadcrumb a {
+  color: #76777b;
+  text-decoration: none;
+}
+
+ul.breadcrumb li + li:before {
+  padding: 8px;
+  color: black;
+  font-weight: 400;
+  content: ">";
+  display: inline-block;
+  text-decoration: none !important;
+}
+
+ul.breadcrumb li:last-child {
+  font-weight: 600;
+  text-decoration: underline;
+}

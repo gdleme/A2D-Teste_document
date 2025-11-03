@@ -1,0 +1,48 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["**/.env.*local"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^db:generate", "^build"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
+    "lint": {
+      "dependsOn": [],
+      "outputs": []
+    },
+    "format": {
+      "dependsOn": [],
+      "outputs": []
+    },
+    "check": {
+      "dependsOn": [],
+      "outputs": []
+    },
+    "repl": {
+      "dependsOn": ["^mail:dev", "^db:generate", "^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "dev": {
+      "dependsOn": ["^mail:dev", "^db:generate", "^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "mail:dev": {
+      "cache": false
+    },
+    "db:generate": {
+      "cache": false
+    },
+    "db:push": {
+      "cache": false
+    },
+    "start": {
+      "cache": false
+    },
+    "test": {},
+    "test:watch": {
+      "cache": false
+    }
+  }
+}

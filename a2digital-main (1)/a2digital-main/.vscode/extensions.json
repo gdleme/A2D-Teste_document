@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "github.copilot",
+    "rvest.vs-code-prettier-eslint",
+    "prisma.prisma",
+    "dbaeumer.vscode-eslint"
+  ]
+}

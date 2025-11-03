@@ -1,0 +1,102 @@
+.filters-orders-modal-container {
+  display: flex;
+  flex-direction: column;
+  width: 855px;
+  max-width: 90%; /* impede de estourar em telas menores */
+  padding: 20px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 6px;
+  background: #f6f6f6;
+  box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+  max-height: 90vh; /* não ultrapassa altura da tela */
+  overflow-y: auto; /* scroll se necessário */
+}
+
+p {
+  color: #667085;
+  font-family: var(--font-roboto);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+.filters-orders-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #667085;
+  }
+}
+
+.filters-orders-modal-groups-autocomplete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.filters-orders-modal-autocomplete-container {
+  width: 200px;
+  flex: 1 1 auto;
+}
+
+.filters-orders-modal-button {
+  display: flex;
+  width: 100%;
+  padding: 10px 16px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  border: 1px solid #f08019;
+  background: #f08019;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Tablet (2 colunas) */
+@media (max-width: 1024px) {
+  .filters-orders-modal-container {
+    width: 90%;
+    padding: 16px;
+  }
+
+  .filters-orders-modal-autocomplete-container {
+    width: 45%; /* duas colunas */
+  }
+}
+
+/* Celular (1 coluna) */
+@media (max-width: 600px) {
+  .filters-orders-modal-container {
+    width: 95%;
+    padding: 12px;
+  }
+
+  .filters-orders-modal-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .filters-orders-modal-header h1 {
+    font-size: 16px;
+  }
+
+  .filters-orders-modal-autocomplete-container {
+    width: 100%; /* ocupa a tela inteira */
+  }
+
+  .filters-orders-modal-button {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+}

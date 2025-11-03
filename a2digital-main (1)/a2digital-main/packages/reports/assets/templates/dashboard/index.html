@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  </head>
+
+  <body>
+    <main
+      style="
+        width: 800px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      "
+    >
+      <div style="display: flex; width: 780px; justify-content: space-between">
+        <div class="dashboard-customer-card">
+          <p class="dashboard-customer-card-title">Fonte Pagadora</p>
+          <p class="dashboard-customer-card-big-number">{{totalCompanies}}</p>
+        </div>
+
+        <div class="dashboard-customer-card">
+          <p class="dashboard-customer-card-title">Projetos</p>
+          <p class="dashboard-customer-card-big-number">{{totalProjects}}</p>
+          <div class="dashboard-customer-card-small-number-container">
+            <p class="dashboard-customer-card-small-number">
+              Aberto {{totalOpenProjects}}
+            </p>
+            <p class="dashboard-customer-card-small-number">
+              Em andamento {{totalInProgressProjects}}
+            </p>
+            <p class="dashboard-customer-card-small-number">
+              Concluido {{totalCompletedProjects}}
+            </p>
+          </div>
+        </div>
+
+        <div class="dashboard-customer-card">
+          <p class="dashboard-customer-card-title">Serviços</p>
+          <p class="dashboard-customer-card-big-number">{{totalTasks}}</p>
+          <div class="dashboard-customer-card-small-number-container">
+            <p class="dashboard-customer-card-small-number">
+              A iniciar {{totalOpenTasks}}
+            </p>
+            <p class="dashboard-customer-card-small-number">
+              Em andamento {{totalInProgressTasks}}
+            </p>
+            <p class="dashboard-customer-card-small-number">
+              Aguardando cliente {{totalWaitingCustomerTasks}}
+            </p>
+            <p class="dashboard-customer-card-small-number">
+              Indeferido {{totalIndefiridTasks}}
+            </p>
+            <p class="dashboard-customer-card-small-number">
+              Concluído {{totalCompletedTasks}}
+            </p>
+            <p class="dashboard-customer-card-small-number">
+              Suspenso {{totalRejectedTasks}}
+            </p>
+            <p class="dashboard-customer-card-small-number">
+              Cancelado {{totalCanceledTasks}}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="container-chart" style="margin-top: 10px">
+        <h1 class="container-chart-title">Status de Serviços</h1>
+        <canvas
+          id="primary-chart"
+          width="780"
+          height="300"
+          style="background-color: transparent"
+        ></canvas>
+      </div>
+
+      <div class="container-chart" style="margin-top: 10px">
+        <h1 class="container-chart-title">Serviços por Período</h1>
+        <canvas
+          id="secondary-chart"
+          width="780"
+          height="300"
+          style="background-color: transparent"
+        ></canvas>
+      </div>
+
+      <div class="page-break" />
+
+      <div class="container-chart-3">
+        <h1 class="container-chart-title">Serviços por Estados</h1>
+        <canvas
+          id="tertiary-chart"
+          width="780"
+          height="400"
+          style="background-color: transparent; margin-top: 10px"
+        ></canvas>
+      </div>
+    </main>
+
+    <script>
+      Chart.defaults.font.size = 14;
+      Chart.defaults.color = "black";
+      Chart.defaults.font.family = "Arial";
+      const backgroundColor = [
+        "#FF5733",
+        "#8D34F9",
+        "#FF6D01",
+        "#FBBC04",
+        "#34A853",
+        "#A642F4",
+        "#4285F4",
+      ];
+      const status = [
+        "A iniciar",
+        "Em andamento",
+        "Aguardando cliente",
+        "Indeferido",
+        "Concluido",
+        "Suspenso",
+        "Cancelado",
+      ];
+
+      const tasksByStatus = {{tasksStatus}};
+      const calloutLinesPlugin = (id) => {
+        return {
+          id: id,
+          afterDatasetDraw(chart) {
+            const { ctx, data: chartData } = chart;
+            const meta = chart.getDatasetMeta(0);
+            const radius = meta.data[0].outerRadius;
+
+            ctx.save();
+            ctx.setLineDash([1, 1]);
+            ctx.strokeStyle = "black";
+            ctx.fillStyle = "black";
+            ctx.font = "12px Arial";
+
+            const dataset = chartData.datasets[0].data;
+            const total = dataset.reduce((a, b) => a + b, 0);
+
+            const usedY = [];
+
+            meta.data.forEach((arc, i) => {
+              const value = dataset[i];
+
+              // Pula os valores zero
+              if (value === 0) return;
+
+              const angle = (arc.startAngle + arc.endAngle) / 2;
+              const x = arc.x + Math.cos(angle) * radius;
+              const y = arc.y + Math.sin(angle) * radius;
+              const labelX = arc.x + Math.cos(angle) * (radius + 10);
+              let labelY = arc.y + Math.sin(angle) * (radius + 20);
+
+              while (usedY.some((uY) => Math.abs(uY - labelY) < 10)) {
+                labelY -= 10; // ajusta para não sobrepor
+              }
+              usedY.push(labelY);
+              ctx.beginPath();
+              ctx.moveTo(x, y);
+              ctx.lineTo(labelX, labelY);
+              ctx.stroke();
+
+              const percentage = ((value / total) * 100).toFixed(0) + "%";
+              ctx.textAlign = Math.cos(angle) > 0 ? "left" : "right";
+              ctx.textBaseline = "middle";
+              ctx.fillText(
+                `${chartData.labels[i]} ${percentage}`,
+                labelX,
+                labelY,
+              );
+            });
+
+            ctx.restore();
+          },
+        };
+      };
+
+      new Chart(document.getElementById("primary-chart"), {
+        type: "pie",
+        data: {
+          labels: status,
+          datasets: [{ data: tasksByStatus, backgroundColor: backgroundColor }],
+        },
+        options: {
+          responsive: false,
+          layout: { padding: { top: 50, bottom: 50, left: 10, right: 10 } },
+          plugins: {
+            legend: {
+              display: true,
+              position: "left",
+              labels: { font: { size: 14 }, color: "black" },
+            },
+          },
+        },
+        plugins: [calloutLinesPlugin("calloutLines-1")],
+      });
+
+      const tasksByPeriod = {{tasksStatusByPeriod}};
+
+      new Chart(document.getElementById("secondary-chart"), {
+        type: "pie",
+        data: {
+          labels: status,
+          datasets: [{ data: tasksByPeriod, backgroundColor: backgroundColor }],
+        },
+        options: {
+          responsive: false,
+          layout: { padding: { top: 50, bottom: 50, left: 10, right: 10 } },
+          plugins: {
+            legend: {
+              display: true,
+              position: "left",
+              labels: { font: { size: 14 }, color: "black" },
+            },
+          },
+        },
+        plugins: [calloutLinesPlugin("calloutLines-2")],
+      });
+
+      const tasksByServiceUF = {{tasksStatusByServiceUF}};
+
+      new Chart(document.getElementById("tertiary-chart"), {
+        type: "bar",
+        data: {
+          labels: tasksByServiceUF.map((item) => `${item.id} : ${item.value}`),
+          datasets: [
+            {
+              barThickness: 40,
+              backgroundColor: "#FF6D01",
+              data: tasksByServiceUF.map((item) => item.value),
+            },
+          ],
+        },
+        options: {
+          responsive: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                color: "black",
+                text: "Quantidade de serviços",
+                font: { size: 14, weight: "bold" },
+              },
+            },
+          },
+        },
+      });
+    </script>
+  </body>
+</html>

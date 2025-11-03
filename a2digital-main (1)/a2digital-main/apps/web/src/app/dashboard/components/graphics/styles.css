@@ -1,0 +1,71 @@
+.customer-graphics-select {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  cursor: pointer;
+  z-index: 9999999;
+  border: 1px solid #d0d5dd;
+
+  top: 0;
+  min-height: 25px;
+  padding: 0 10px;
+  position: absolute;
+  width: 90px;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.25);
+
+  div {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+
+    span {
+      font-weight: 400;
+      font-size: 1.4rem;
+      color: #667085;
+      line-height: 20px;
+    }
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.customer-graphics-select-option {
+  height: 25px !important;
+
+  span {
+    font-weight: 400;
+    font-size: 1.4rem;
+    color: #667085;
+    line-height: 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  svg {
+    width: 20px;
+    height: 20px;
+    margin-top: -2px;
+  }
+
+  svg path {
+    fill: #667085;
+  }
+
+  &:hover {
+    opacity: 0.7;
+  }
+}
+
+.settings-icon {
+  path {
+    fill: red;
+  }
+}

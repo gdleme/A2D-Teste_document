@@ -1,0 +1,30 @@
+.prepend-component {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+
+  .cnpjs {
+    width: 230px;
+    @media (max-width: 768px) {
+      width: 100%;
+    }
+  }
+
+  .status {
+    width: 260px;
+    @media (max-width: 768px) {
+      width: 100%;
+    }
+  }
+
+  .cities {
+    width: 250px;
+    @media (max-width: 768px) {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+}

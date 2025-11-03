@@ -1,0 +1,22 @@
+.governance-date-picker {
+  .MuiFormLabel-root {
+    margin-top: -5px !important;
+  }
+
+  .MuiInputLabel-root.Mui-focused {
+    margin: 0 !important;
+  }
+}
+
+.MuiFormLabel-root.Mui-disabled {
+  top: 0 !important;
+}
+
+.governance-autocomplete {
+  .MuiFormLabel-root {
+    margin-top: -5px !important;
+  }
+  .MuiFormLabel-root.Mui-focused {
+    margin-top: 0 !important;
+  }
+}

@@ -1,0 +1,11 @@
+.MuiAutocomplete-paper {
+}
+
+.MuiAutocomplete-option {
+  color: black !important;
+  font-family: var(--font-roboto);
+  font-size: 12px !important;
+  font-style: normal;
+  font-weight: 400 !important;
+  line-height: 20px;
+}
